@@ -1,0 +1,50 @@
+﻿@model Kiler.Models.RecipeCard
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="panel-header">
+    <div>
+        <p class="hero-eyebrow">Tarif Detayı</p>
+        <h1>@Model.Title</h1>
+    </div>
+    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+</section>
+
+<div class="detail-layout">
+    <div class="detail-main">
+        <img src="@Model.ImagePath" alt="@($"{Model.Title} görseli")" />
+        <div class="steps-card">
+            <h3>Yapılış Adımları</h3>
+            <ul>
+                <li>Tavukları küp küp doğrayın ve tavada mühürleyin.</li>
+                <li>Soğanları ve biberleri ekleyip kavurmaya devam edin.</li>
+                <li>Domates ve baharatları ekleyip kısık ateşte pişirin.</li>
+                <li>Sıcak servis yapın. Afiyet olsun!</li>
+            </ul>
+        </div>
+    </div>
+    <aside class="detail-side">
+        <div class="ingredients-card">
+            <h3>Temel Bilgiler</h3>
+            <div class="detail-meta">
+                <span class="meta-pill">Pişirme: @Model.Duration</span>
+                <span class="meta-pill">@Model.Servings</span>
+            </div>
+            <ul>
+                <li>500gr tavuk göğsü</li>
+                <li>2 adet yeşil biber</li>
+                <li>1 adet kuru soğan</li>
+                <li>2 adet domates</li>
+                <li>Tuz, karabiber, kekik</li>
+                <li>Sıvı yağ</li>
+            </ul>
+        </div>
+        <div class="comment-card">
+            <h3>Yorumlar</h3>
+            <p>Yağmur: Çok güzel oldu, tarif için teşekkürler!</p>
+            <textarea placeholder="Yorumunuzu yazın..."></textarea>
+            <button class="primary-button" type="button">Yorum Yap</button>
+        </div>
+    </aside>
+</div>

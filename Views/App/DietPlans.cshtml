@@ -1,0 +1,39 @@
+﻿@model Kiler.Models.HomePageViewModel
+@{
+    ViewData["Title"] = "Özel Diyetler";
+}
+
+<section class="panel-header">
+    <div>
+        <h1>Özel Diyetler</h1>
+        <p>Etiketli diyet dostu tarifleri keşfet.</p>
+    </div>
+    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+</section>
+
+<div class="chip-row">
+    @foreach (var diet in Model.SpecialDiets)
+    {
+        <span class="chip">@diet.Title</span>
+    }
+</div>
+
+<div class="card-grid">
+    @foreach (var recipe in Model.SpecialDietRecipes)
+    {
+        var fragment = recipe.Badge.Replace(" ", string.Empty).ToLower();
+        <article class="recipe-card" id="@fragment">
+            <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
+            <div class="recipe-body">
+                <span class="diet-badge">@recipe.Badge</span>
+                <h3>@recipe.Title</h3>
+                <p>@recipe.Description</p>
+                <div class="recipe-meta">
+                    <span>@recipe.Duration</span>
+                    <span>@recipe.Servings</span>
+                </div>
+                <a class="ghost-button" asp-action="RecipeDetail" asp-route-id="@recipe.Slug">Görüntüle</a>
+            </div>
+        </article>
+    }
+</div>

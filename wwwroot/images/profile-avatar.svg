@@ -1,0 +1,11 @@
+﻿<svg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'>
+  <defs>
+    <linearGradient id='gradAvatar' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='#c7d2fe'/>
+      <stop offset='100%' stop-color='#fbcfe8'/>
+    </linearGradient>
+  </defs>
+  <rect width='160' height='160' rx='24' fill='url(#gradAvatar)'/>
+  <circle cx='80' cy='64' r='32' fill='#fff'/>
+  <rect x='34' y='104' width='92' height='44' rx='22' fill='#fff'/>
+</svg>

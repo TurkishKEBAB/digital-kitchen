@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<section class="form-page">
+    <div class="form-card">
+        <h1>Kayıt Ol</h1>
+        <p class="form-subtitle">AI destekli tariflerini yönetebilmek için yeni bir hesap oluştur.</p>
+        <form asp-controller="Account" asp-action="Register" method="post" class="stack-form">
+            @Html.AntiForgeryToken()
+            <label for="firstName">Ad</label>
+            <input id="firstName" type="text" placeholder="Adın" />
+
+            <label for="lastName">Soyad</label>
+            <input id="lastName" type="text" placeholder="Soyadın" />
+
+            <label for="regEmail">E-posta Adresi</label>
+            <input id="regEmail" type="email" placeholder="ornek@mail.com" />
+
+            <label for="regPassword">Şifre</label>
+            <input id="regPassword" type="password" placeholder="••••••" />
+
+            <button type="submit" class="primary-button form-button">Kayıt Ol</button>
+        </form>
+        <p class="form-footer">
+            Zaten hesabın var mı?
+            <a asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        </p>
+    </div>
+</section>

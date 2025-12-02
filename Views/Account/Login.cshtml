@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<section class="form-page">
+    <div class="form-card">
+        <h1>Giriş Yap</h1>
+        <p class="form-subtitle">Tariflerini kaydetmek için hesabına giriş yap.</p>
+        <form asp-controller="Account" asp-action="Login" method="post" class="stack-form">
+            @Html.AntiForgeryToken()
+            <label for="email">E-posta Adresi</label>
+            <input id="email" type="email" placeholder="ornek@mail.com" />
+
+            <label for="password">Şifre</label>
+            <input id="password" type="password" placeholder="••••••" />
+
+            <button type="submit" class="primary-button form-button">Giriş Yap</button>
+        </form>
+        <p class="form-footer">
+            Hesabın yok mu?
+            <a asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+        </p>
+    </div>
+</section>
