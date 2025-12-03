@@ -1,0 +1,48 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Category Management";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>Kategori Yönetimi</h2>
+        <div class="panel-filters">
+            <input type="text" class="ghost-input" placeholder="Kategorilerde ara..." />
+            <select class="ghost-input">
+                <option>Durum</option>
+                <option>Aktif</option>
+                <option>Pasif</option>
+            </select>
+            <button class="primary-button">+ Yeni Kategori Ekle</button>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Kategori Adı</th>
+                <th>Açıklama</th>
+                <th>Durum</th>
+                <th>Oluşturulma Tarihi</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var category in Model.Categories)
+            {
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td>@category.Name</td>
+                    <td>@category.Description</td>
+                    <td><span class="status-pill @(category.Status == "Aktif" ? "approved" : "rejected")">@category.Status</span></td>
+                    <td>@category.CreatedAt</td>
+                    <td class="actions">
+                        <button class="btn-icon">✏️</button>
+                        <button class="btn-icon">🗑</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
