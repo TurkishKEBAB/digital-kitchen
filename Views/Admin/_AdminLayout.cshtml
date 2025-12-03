@@ -1,0 +1,66 @@
+@{
+    Layout = null;
+    var activeMenu = ViewData["AdminActive"] as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Kiler Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+            <span>Kiler Admin</span>
+        </div>
+        <div class="sidebar-section">
+            <p>Recipe Management</p>
+            <ul>
+                <li class="@(activeMenu == "Pending" ? "active" : "")"><a asp-controller="Admin" asp-action="Pending">Pending Recipes</a></li>
+                <li class="@(activeMenu == "Approved" ? "active" : "")"><a asp-controller="Admin" asp-action="Approved">Approved Recipes</a></li>
+                <li class="@(activeMenu == "Rejected" ? "active" : "")"><a asp-controller="Admin" asp-action="Rejected">Rejected Recipes</a></li>
+                <li class="@(activeMenu == "All" ? "active" : "")"><a asp-controller="Admin" asp-action="All">All Recipes</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <p>User Management</p>
+            <ul>
+                <li class="@(activeMenu == "Users" ? "active" : "")"><a asp-controller="Admin" asp-action="Users">User Management</a></li>
+                <li class="@(activeMenu == "Categories" ? "active" : "")"><a asp-controller="Admin" asp-action="Categories">Category Management</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <p>Settings</p>
+            <ul>
+                <li class="@(activeMenu == "Settings" ? "active" : "")"><a asp-controller="Admin" asp-action="Settings">General Settings</a></li>
+            </ul>
+        </div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>RecipeFlow moderasyon paneli</p>
+            </div>
+            <div class="admin-profile">
+                <img src="~/images/profile-avatar.svg" alt="Admin" />
+                <div class="profile-info">
+                    <p class="name">Nefis Yemek Tarifleri</p>
+                    <p class="role">Super Admin</p>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form admin-logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="ghost-button logout-link">Çıkış Yap</button>
+                </form>
+            </div>
+        </header>
+        <div class="admin-content">
+            @RenderBody()
+        </div>
+    </main>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

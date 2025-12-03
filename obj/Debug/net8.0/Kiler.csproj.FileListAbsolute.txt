@@ -28,3 +28,4 @@ D:\digital-kitchen\Kiler\obj\Debug\net8.0\refint\Kiler.dll
 D:\digital-kitchen\Kiler\obj\Debug\net8.0\Kiler.pdb
 D:\digital-kitchen\Kiler\obj\Debug\net8.0\Kiler.genruntimeconfig.cache
 D:\digital-kitchen\Kiler\obj\Debug\net8.0\ref\Kiler.dll
+D:\digital-kitchen\Kiler\obj\Debug\net8.0\Kiler.sourcelink.json

@@ -1,0 +1,50 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Rejected Recipes";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>Rejected Recipes</h2>
+        <div class="panel-filters">
+            <input type="text" class="ghost-input" placeholder="Search recipes..." />
+            <select class="ghost-input">
+                <option>All Reasons</option>
+                <option>Low Quality</option>
+                <option>Incomplete</option>
+            </select>
+            <input type="text" class="ghost-input" placeholder="Rejected Date" />
+            <button class="ghost-button">Clear Filters</button>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Recipe Name</th>
+                <th>Author</th>
+                <th>Rejection Reason</th>
+                <th>Rejected Date</th>
+                <th>Moderator</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recipe in Model.Recipes)
+            {
+                if (recipe.Status != "Rejected") { continue; }
+                <tr>
+                    <td class="link-cell">@recipe.Title</td>
+                    <td class="link-cell">@recipe.Author</td>
+                    <td>@recipe.Reason</td>
+                    <td>@recipe.SubmittedAt</td>
+                    <td>Admin_User1</td>
+                    <td class="actions">
+                        <button class="ghost-button">View Details</button>
+                        <button class="btn-reject">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

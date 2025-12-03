@@ -1,0 +1,68 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "All Recipes";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>All Recipes</h2>
+        <div class="panel-filters">
+            <input type="text" class="ghost-input" placeholder="Search recipes by title, author or ID..." />
+            <select class="ghost-input">
+                <option>Filter by Status</option>
+                <option>Approved</option>
+                <option>Pending</option>
+                <option>Rejected</option>
+            </select>
+            <select class="ghost-input">
+                <option>Filter by Category</option>
+                <option>Ana Yemek</option>
+                <option>Tatlı</option>
+            </select>
+            <input type="text" class="ghost-input" placeholder="Submission Date" />
+            <button class="ghost-button">Clear Filters</button>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Recipe Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Submission Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recipe in Model.Recipes)
+            {
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="link-cell">@recipe.Title</td>
+                    <td class="link-cell">@recipe.Author</td>
+                    <td>@recipe.Category</td>
+                    <td>
+                        <span class="status-pill @recipe.Status.ToLower()">@recipe.Status</span>
+                    </td>
+                    <td>@recipe.SubmittedAt</td>
+                    <td class="actions">
+                        <button class="btn-icon">👁</button>
+                        <button class="btn-icon">✏️</button>
+                        <button class="btn-icon">🗑</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="pagination">
+        <span>Items per page:</span>
+        <select class="ghost-input small">
+            <option>10</option>
+            <option>20</option>
+        </select>
+        <span>1-5 of 57 entries</span>
+    </div>
+</section>

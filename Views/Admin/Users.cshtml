@@ -1,0 +1,57 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "User Management";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>User Management</h2>
+        <div class="panel-filters">
+            <input type="text" class="ghost-input" placeholder="Search users by name, email, or ID..." />
+            <select class="ghost-input">
+                <option>All Roles</option>
+                <option>Admin</option>
+                <option>Editor</option>
+            </select>
+            <select class="ghost-input">
+                <option>All Statuses</option>
+                <option>Active</option>
+                <option>Pending</option>
+                <option>Inactive</option>
+            </select>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td>@user.Id</td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td>@user.Role</td>
+                    <td><span class="status-pill @user.Status.ToLower()">@user.Status</span></td>
+                    <td>@user.LastLogin</td>
+                    <td class="actions">
+                        <button class="btn-icon">✏️</button>
+                        <button class="btn-icon">🗑</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

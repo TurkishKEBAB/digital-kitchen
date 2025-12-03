@@ -1,0 +1,33 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Settings";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>Genel Ayarlar</h2>
+    </div>
+    <form class="settings-form">
+        <label>Kullanıcı Adı
+            <input type="text" class="ghost-input" value="kullaniciad123" />
+        </label>
+        <label>E-posta Adresi
+            <input type="email" class="ghost-input" value="kullanici@example.com" />
+        </label>
+        <button class="primary-button" type="button">Şifreyi Değiştir</button>
+        <div class="settings-card">
+            <p>Tercihler</p>
+            <label><input type="radio" name="view" checked /> Liste Görünümü</label>
+            <label><input type="radio" name="view" /> Izgara Görünümü</label>
+            <label class="toggle">
+                <input type="checkbox" checked />
+                <span>Otomatik Kaydetmeyi Etkinleştir</span>
+            </label>
+        </div>
+        <div class="settings-card">
+            <p>Veri Yönetimi</p>
+            <button class="ghost-button" type="button">Verilerini İndir</button>
+        </div>
+    </form>
+</section>
