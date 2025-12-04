@@ -1,0 +1,175 @@
+@model AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <h1>Yönetim Paneli</h1>
+        <p>Hoş geldiniz, @ViewBag.UserName! (@ViewBag.UserRole)</p>
+    </div>
+
+    <div class="admin-grid">
+        <div class="admin-card">
+            <h3>Tarif Yönetimi</h3>
+            <p>Yayınlanan, beklemede ve reddedilen tarifleri yönet</p>
+            <div class="card-stats">
+                <div class="stat">
+                    <strong>@Model.Recipes.Count(r => r.Status == "Approved")</strong>
+                    <span>Onaylı</span>
+                </div>
+                <div class="stat">
+                    <strong>@Model.Recipes.Count(r => r.Status == "Pending")</strong>
+                    <span>Beklemede</span>
+                </div>
+                <div class="stat">
+                    <strong>@Model.Recipes.Count(r => r.Status == "Rejected")</strong>
+                    <span>Reddedilmiş</span>
+                </div>
+            </div>
+            <a href="@Url.Action("All", "Admin")" class="btn btn-primary">Tarifleri Yönet</a>
+        </div>
+
+        <div class="admin-card">
+            <h3>Kullanıcı Yönetimi</h3>
+            <p>Sistem kullanıcılarını ve rollerini yönet</p>
+            <div class="card-stats">
+                <div class="stat">
+                    <strong>@Model.Users.Count(u => u.Status == "Active")</strong>
+                    <span>Aktif</span>
+                </div>
+                <div class="stat">
+                    <strong>@Model.Users.Count(u => u.Status == "Inactive")</strong>
+                    <span>Pasif</span>
+                </div>
+            </div>
+            <a href="@Url.Action("Users", "Admin")" class="btn btn-primary">Kullanıcıları Yönet</a>
+        </div>
+
+        <div class="admin-card">
+            <h3>Kategori Yönetimi</h3>
+            <p>Tarif kategorilerini oluştur ve düzenle</p>
+            <div class="card-stats">
+                <div class="stat">
+                    <strong>@Model.Categories.Count(c => c.Status == "Aktif")</strong>
+                    <span>Aktif Kategori</span>
+                </div>
+            </div>
+            <a href="@Url.Action("Categories", "Admin")" class="btn btn-primary">Kategorileri Yönet</a>
+        </div>
+
+        <div class="admin-card">
+            <h3>Sistem Ayarları</h3>
+            <p>Uygulama genel ayarlarını yapılandır</p>
+            <a href="@Url.Action("Settings", "Admin")" class="btn btn-primary">Ayarları Aç</a>
+        </div>
+    </div>
+
+    @if (ViewBag.UserRole == Kiler.Models.UserRole.Admin)
+    {
+        <div class="admin-restricted">
+            <h3>Admin Özel İşlemler</h3>
+            <p>Sadece sistem yöneticileri bu işlemleri gerçekleştirebilir.</p>
+            <ul>
+                <li>Tüm kullanıcıları yönet ve devre dışı bırak</li>
+                <li>Sistem ayarlarını değiştir</li>
+                <li>Güvenlik politikalarını yapılandır</li>
+                <li>Sistem raporlarını görüntüle</li>
+            </ul>
+        </div>
+    }
+</div>
+
+<style>
+.admin-dashboard {
+    padding: 20px;
+}
+
+.admin-header {
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.admin-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.admin-card h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.admin-card p {
+    color: #666;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.card-stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.stat {
+    flex: 1;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 24px;
+    color: #007bff;
+    margin-bottom: 5px;
+}
+
+.stat span {
+    display: block;
+    font-size: 12px;
+    color: #666;
+}
+
+.admin-restricted {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.admin-restricted h3 {
+    color: #856404;
+    margin-bottom: 10px;
+}
+
+.admin-restricted ul {
+    list-style: none;
+    padding: 0;
+}
+
+.admin-restricted li {
+    padding: 8px 0;
+    color: #856404;
+    border-bottom: 1px solid #ffecb5;
+}
+
+.admin-restricted li:last-child {
+    border-bottom: none;
+}
+</style>

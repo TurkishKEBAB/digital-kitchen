@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Yeni Tarif Ekle";
+}
+
+<section class="panel-header">
+    <div>
+        <h1>Yeni Tarif Ekle</h1>
+        <p>Tarif detaylarını doldur, özel diyet uyumluluğunu seç ve tarifini kaydet.</p>
+    </div>
+    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+</section>
+
+<form class="recipe-builder">
+    <div class="builder-card">
+        <h2>Temel Bilgiler</h2>
+        <div class="builder-grid">
+            <label>Tarif Başlığı
+                <input type="text" placeholder="Örn. Baharatlı Kinoa Salatası" />
+            </label>
+            <label>Açıklama
+                <textarea rows="3" placeholder="Tarifini kısaca anlat..."></textarea>
+            </label>
+            <label>Tarif Fotoğrafı
+                <input type="file" />
+            </label>
+            <div class="inline-inputs">
+                <label>Kişi Sayısı
+                    <input type="number" min="1" placeholder="4 kişi" />
+                </label>
+                <label>Pişirme Süresi (dk)
+                    <input type="number" min="5" placeholder="30" />
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="builder-card">
+        <h2>Özel Diyet Uyumluluğu</h2>
+        <div class="tag-grid">
+            @{ var diets = new[] { "Vegan", "Vejetaryen", "Glütensiz (Çölyak)", "Ketojenik", "Laktozsuz", "Diyabetik", "Şekersiz", "Düşük Kalorili" }; }
+            @foreach (var diet in diets)
+            {
+                <label class="tag-checkbox">
+                    <input type="checkbox" /> @diet
+                </label>
+            }
+        </div>
+    </div>
+
+    <div class="builder-card">
+        <h2>Malzemeler</h2>
+        <div class="dynamic-list">
+            <input type="text" placeholder="Örn. 200gr tavuk göğsü" />
+            <button type="button" class="primary-button">Yeni Malzeme Ekle</button>
+        </div>
+    </div>
+
+    <div class="builder-card">
+        <h2>Yapılış Adımları</h2>
+        <div class="dynamic-list">
+            <textarea rows="2" placeholder="Örn. Tavukları mühürleyin..."></textarea>
+            <button type="button" class="primary-button">Yeni Adım Ekle</button>
+        </div>
+    </div>
+
+    <button class="primary-button form-button" type="submit">Tarifi Kaydet</button>
+</form>

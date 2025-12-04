@@ -1,0 +1,24 @@
+﻿@model Kiler.Models.HomePageViewModel
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+
+<section class="panel-header">
+    <div>
+        <h1>Popüler Kategoriler</h1>
+        <p>Ana yemeklerden atıştırmalıklara kadar tüm gruplara göz at.</p>
+    </div>
+    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+</section>
+
+<div class="category-grid">
+    @foreach (var category in Model.PopularCategories)
+    {
+        var fragment = category.Title.Replace(" ", string.Empty).ToLower();
+        <article class="category-card" id="@fragment">
+            <p class="category-title">@category.Title</p>
+            <p class="category-count">@category.RecipeCount tarif</p>
+            <a class="primary-button" asp-action="Recipes">Tariflere Git</a>
+        </article>
+    }
+</div>

@@ -1,0 +1,65 @@
+@model RegisterViewModel
+
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<section class="form-page">
+    <div class="form-card">
+        <h1>Kayıt Ol</h1>
+        <p class="form-subtitle">AI destekli tariflerini yönetebilmek için yeni bir hesap oluştur.</p>
+        
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form asp-controller="Account" asp-action="Register" method="post" class="stack-form">
+            @Html.AntiForgeryToken()
+            
+            <div class="form-group">
+                <label asp-for="FirstName">Ad</label>
+                <input asp-for="FirstName" type="text" placeholder="Adın" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LastName">Soyad</label>
+                <input asp-for="LastName" type="text" placeholder="Soyadın" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email">E-posta Adresi</label>
+                <input asp-for="Email" type="email" placeholder="ornek@mail.com" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password">Şifre</label>
+                <input asp-for="Password" type="password" placeholder="••••••" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConfirmPassword">Şifre Onayı</label>
+                <input asp-for="ConfirmPassword" type="password" placeholder="••••••" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="primary-button form-button">Kayıt Ol</button>
+        </form>
+        <p class="form-footer">
+            Zaten hesabın var mı?
+            <a asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        </p>
+    </div>
+</section>
+

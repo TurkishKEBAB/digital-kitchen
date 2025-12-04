@@ -1,0 +1,54 @@
+﻿@model Kiler.Models.HomePageViewModel
+@{
+    ViewData["Title"] = "Tarifler";
+}
+
+<section class="panel-header">
+    <div>
+        <h1>Tarif Deposu</h1>
+        <p>Favori tariflerini filtrele, detaylarına ulaş ve pişirmeye başla.</p>
+    </div>
+    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+</section>
+
+<div class="page-filters">
+    <div>
+        <h2>Öne Çıkan Tarifler</h2>
+    </div>
+    <input type="text" class="ghost-input" placeholder="Tariflerde ara..." />
+</div>
+
+<div class="card-grid">
+    @foreach (var recipe in Model.FeaturedRecipes)
+    {
+        <article class="recipe-card">
+            <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
+            <div class="recipe-body">
+                <h3>@recipe.Title</h3>
+                <p>@recipe.Description</p>
+                <div class="recipe-meta">
+                    <span>@recipe.Duration</span>
+                    <span>@recipe.Servings</span>
+                </div>
+                <a class="primary-button" asp-action="RecipeDetail" asp-route-id="@recipe.Slug">Tarife Git</a>
+            </div>
+        </article>
+    }
+</div>
+
+<section class="categories-section" style="margin-top:2.5rem;">
+    <div class="section-header">
+        <h2>Diğer Kategoriler</h2>
+        <a class="ghost-button" asp-action="Categories">Tüm Kategorileri Gör</a>
+    </div>
+    <div class="category-grid">
+        @foreach (var category in Model.PopularCategories)
+        {
+            <article class="category-card">
+                <p class="category-title">@category.Title</p>
+                <p class="category-count">@category.RecipeCount tarif</p>
+                <a class="ghost-button" asp-action="Categories" asp-fragment="@(category.Title.Replace(" ", string.Empty).ToLower())">Görüntüle</a>
+            </article>
+        }
+    </div>
+</section>
