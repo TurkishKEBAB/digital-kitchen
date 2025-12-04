@@ -1,3 +1,6 @@
+using Kiler.Models;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -8,6 +11,10 @@ builder.Services.AddSession(options =>
 	options.Cookie.HttpOnly = true;
 	options.Cookie.IsEssential = true;
 });
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Server=(localdb)\\mssqllocaldb;Database=KilerDb;Trusted_Connection=True;MultipleActiveResultSets=true";
+builder.Services.AddDbContext<KilerContext>(options =>
+	options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 

@@ -1,5 +1,8 @@
-﻿@{
+@model Kiler.Models.RecipeFormModel
+@{
     ViewData["Title"] = "Yeni Tarif Ekle";
+    var ingredientItems = Model?.Ingredients?.Any() == true ? Model.Ingredients : new List<string> { string.Empty };
+    var stepItems = Model?.Steps?.Any() == true ? Model.Steps : new List<string> { string.Empty };
 }
 
 <section class="panel-header">
@@ -10,25 +13,26 @@
     <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
 </section>
 
-<form class="recipe-builder">
+<form class="recipe-builder" asp-action="RecipeCreate" asp-controller="App" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
     <div class="builder-card">
         <h2>Temel Bilgiler</h2>
         <div class="builder-grid">
             <label>Tarif Başlığı
-                <input type="text" placeholder="Örn. Baharatlı Kinoa Salatası" />
+                <input asp-for="Title" type="text" placeholder="Örn. Baharatlı Kinoa Salatası" />
             </label>
             <label>Açıklama
-                <textarea rows="3" placeholder="Tarifini kısaca anlat..."></textarea>
+                <textarea asp-for="Description" rows="3" placeholder="Tarifini kısaca anlat..."></textarea>
             </label>
             <label>Tarif Fotoğrafı
-                <input type="file" />
+                <input asp-for="Image" type="file" />
             </label>
             <div class="inline-inputs">
                 <label>Kişi Sayısı
-                    <input type="number" min="1" placeholder="4 kişi" />
+                    <input asp-for="Servings" type="number" min="1" placeholder="4 kişi" />
                 </label>
                 <label>Pişirme Süresi (dk)
-                    <input type="number" min="5" placeholder="30" />
+                    <input asp-for="CookTime" type="number" min="5" placeholder="30" />
                 </label>
             </div>
         </div>
@@ -49,19 +53,64 @@
 
     <div class="builder-card">
         <h2>Malzemeler</h2>
-        <div class="dynamic-list">
-            <input type="text" placeholder="Örn. 200gr tavuk göğsü" />
-            <button type="button" class="primary-button">Yeni Malzeme Ekle</button>
+        <div class="dynamic-list" id="ingredients-list">
+            @{
+                var ingredientIndex = 0;
+                foreach (var ingredient in ingredientItems)
+                {
+                    <input type="text" name="Ingredients[@ingredientIndex]" value="@ingredient" placeholder="Örn. 200gr tavuk göğsü" />
+                    ingredientIndex++;
+                }
+            }
+            <button type="button" class="primary-button" id="add-ingredient-btn">Yeni Malzeme Ekle</button>
         </div>
     </div>
 
     <div class="builder-card">
         <h2>Yapılış Adımları</h2>
-        <div class="dynamic-list">
-            <textarea rows="2" placeholder="Örn. Tavukları mühürleyin..."></textarea>
-            <button type="button" class="primary-button">Yeni Adım Ekle</button>
+        <div class="dynamic-list" id="steps-list">
+            @{
+                var stepIndex = 0;
+                foreach (var step in stepItems)
+                {
+                    <textarea name="Steps[@stepIndex]" rows="2" placeholder="Örn. Tavukları mühürleyin...">@step</textarea>
+                    stepIndex++;
+                }
+            }
+            <button type="button" class="primary-button" id="add-step-btn">Yeni Adım Ekle</button>
         </div>
     </div>
 
     <button class="primary-button form-button" type="submit">Tarifi Kaydet</button>
 </form>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ingList = document.getElementById('ingredients-list');
+            const stepList = document.getElementById('steps-list');
+            const addIngBtn = document.getElementById('add-ingredient-btn');
+            const addStepBtn = document.getElementById('add-step-btn');
+
+            addIngBtn?.addEventListener('click', () => {
+                if (!ingList || !addIngBtn) return;
+                const index = ingList.querySelectorAll('input[name^="Ingredients"]').length;
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = `Ingredients[${index}]`;
+                input.placeholder = 'Örn. 200gr tavuk göğsü';
+                ingList.insertBefore(input, addIngBtn);
+            });
+
+            addStepBtn?.addEventListener('click', () => {
+                if (!stepList || !addStepBtn) return;
+                const index = stepList.querySelectorAll('textarea[name^="Steps"]').length;
+                const textarea = document.createElement('textarea');
+                textarea.name = `Steps[${index}]`;
+                textarea.rows = 2;
+                textarea.placeholder = 'Örn. Tavukları mühürleyin...';
+                stepList.insertBefore(textarea, addStepBtn);
+            });
+        });
+    </script>
+}

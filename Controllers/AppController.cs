@@ -1,75 +1,353 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Kiler.Models;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kiler.Controllers
 {
-	public class AppController : Controller
-	{
-		private bool IsAuthorized => HttpContext.Session.GetString("IsLoggedIn") == "true";
+    public class AppController : Controller
+    {
+        private readonly KilerContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-		private IActionResult RequireAuth(Func<IActionResult> next)
+        public AppController(KilerContext context, IWebHostEnvironment environment)
+        {
+            _context = context;
+            _environment = environment;
+        }
+
+        private bool IsAuthorized => HttpContext.Session.GetString("IsLoggedIn") == "true";
+
+        private IActionResult RequireAuth(Func<IActionResult> next)
+        {
+            if (!IsAuthorized)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            EnsureUserId();
+            return next();
+        }
+
+        private Task<IActionResult> RequireAuthAsync(Func<Task<IActionResult>> next)
+        {
+            if (!IsAuthorized)
+            {
+                return Task.FromResult<IActionResult>(RedirectToAction("Index", "Home"));
+            }
+
+            EnsureUserId();
+            return next();
+        }
+
+        private int EnsureUserId()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId.HasValue)
+            {
+                return userId.Value;
+            }
+
+            var generatedId = Math.Abs(HashCode.Combine(HttpContext.Session.Id));
+            HttpContext.Session.SetInt32("UserId", generatedId);
+            return generatedId;
+        }
+
+        private static RecipeCard MapToCard(Recipe recipe)
+        {
+            return new RecipeCard
+            {
+                Title = recipe.Title,
+                Description = recipe.Description,
+                Duration = $"{recipe.CookTime} dk",
+                Servings = $"{recipe.Servings} kişi",
+                ImagePath = recipe.ImagePath,
+                Slug = recipe.Id.ToString()
+            };
+        }
+
+        private async Task<HomePageViewModel> BuildHomeModelAsync(IQueryable<Recipe> queryable, int? take = null)
+        {
+            var baseModel = HomeContentProvider.Create();
+            IQueryable<Recipe> recipes = queryable
+                .AsNoTracking()
+                .OrderByDescending(r => r.CreatedAt);
+
+            if (take.HasValue)
+            {
+                recipes = recipes.Take(take.Value);
+            }
+
+            var recipeList = await recipes.ToListAsync();
+
+            baseModel.FeaturedRecipes = recipeList
+                .Select(MapToCard)
+                .ToList();
+
+            return baseModel;
+        }
+
+        public async Task<IActionResult> Dashboard()
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                var model = await BuildHomeModelAsync(_context.Recipes, 3);
+                return View(model);
+            });
+        }
+
+        public async Task<IActionResult> Recipes()
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                var model = await BuildHomeModelAsync(_context.Recipes);
+                return View(model);
+            });
+        }
+
+        public IActionResult DietPlans()
+        {
+            return RequireAuth(() => View(HomeContentProvider.Create()));
+        }
+
+        public IActionResult Categories()
+        {
+            return RequireAuth(() => View(HomeContentProvider.Create()));
+        }
+
+        public IActionResult Assistant()
+        {
+            return RequireAuth(() => View(HomeContentProvider.Create()));
+        }
+
+        public async Task<IActionResult> RecipeDetail(int id)
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                var recipe = await _context.Recipes
+                    .Include(r => r.Ingredients)
+                    .Include(r => r.Steps)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(r => r.Id == id);
+
+                if (recipe == null)
+                {
+                    return RedirectToAction(nameof(Recipes));
+                }
+
+                ViewBag.IsOwner = recipe.UserId == EnsureUserId();
+
+                var model = new RecipeDetailViewModel
+                {
+                    Recipe = recipe,
+                    Ingredients = recipe.Ingredients.OrderBy(i => i.Id).ToList(),
+                    Steps = recipe.Steps.OrderBy(s => s.Id).ToList()
+                };
+
+                return View(model);
+            });
+        }
+
+		public async Task<IActionResult> Profile()
 		{
-			if (!IsAuthorized)
+			return await RequireAuthAsync(async () =>
 			{
-				return RedirectToAction("Index", "Home");
-			}
-
-			return next();
-		}
-
-		public IActionResult Dashboard()
-		{
-			return RequireAuth(() =>
-			{
-				var model = HomeContentProvider.Create();
+				var userId = EnsureUserId();
+				var model = await BuildHomeModelAsync(_context.Recipes.Where(r => r.UserId == userId));
 				return View(model);
 			});
 		}
 
-		public IActionResult Recipes()
+		[HttpGet]
+		public IActionResult RecipeCreate()
 		{
-			return RequireAuth(() => View(HomeContentProvider.Create()));
+			return RequireAuth(() => View("AddRecipe", new RecipeFormModel()));
 		}
 
-		public IActionResult DietPlans()
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> RecipeCreate(RecipeFormModel form)
 		{
-			return RequireAuth(() => View(HomeContentProvider.Create()));
-		}
-
-		public IActionResult Categories()
-		{
-			return RequireAuth(() => View(HomeContentProvider.Create()));
-		}
-
-		public IActionResult Assistant()
-		{
-			return RequireAuth(() => View(HomeContentProvider.Create()));
-		}
-
-		public IActionResult RecipeDetail(string id)
-		{
-			return RequireAuth(() =>
+			return await RequireAuthAsync(async () =>
 			{
-				var recipe = HomeContentProvider.FindRecipe(id);
-				if (recipe == null)
+				if (form.Ingredients.Count == 0)
 				{
-					return RedirectToAction(nameof(Recipes));
+					form.Ingredients.Add(string.Empty);
 				}
 
-				return View(recipe);
-			});
-		}
+				if (form.Steps.Count == 0)
+				{
+					form.Steps.Add(string.Empty);
+				}
 
-		public IActionResult Profile()
-		{
-			return RequireAuth(() => View(HomeContentProvider.Create()));
+				var cleanedIngredients = form.Ingredients.Where(i => !string.IsNullOrWhiteSpace(i)).Select(i => i.Trim()).ToList();
+				var cleanedSteps = form.Steps.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).ToList();
+
+				if (!cleanedIngredients.Any())
+				{
+					ModelState.AddModelError(nameof(form.Ingredients), "En az bir malzeme ekleyin.");
+				}
+
+				if (!cleanedSteps.Any())
+				{
+					ModelState.AddModelError(nameof(form.Steps), "En az bir adım ekleyin.");
+				}
+
+				if (!ModelState.IsValid)
+				{
+					return View("AddRecipe", form);
+				}
+
+				var recipe = new Recipe
+				{
+					Title = form.Title,
+					Description = form.Description,
+					CookTime = form.CookTime,
+					Servings = form.Servings,
+					UserId = EnsureUserId(),
+					CreatedAt = DateTime.UtcNow
+				};
+
+				if (form.Image != null && form.Image.Length > 0)
+				{
+					var uploadsRoot = Path.Combine(_environment.WebRootPath, "uploads", "recipes");
+					Directory.CreateDirectory(uploadsRoot);
+					var fileName = $"{Guid.NewGuid()}{Path.GetExtension(form.Image.FileName)}";
+					var filePath = Path.Combine(uploadsRoot, fileName);
+					await using var stream = System.IO.File.Create(filePath);
+					await form.Image.CopyToAsync(stream);
+					recipe.ImagePath = $"/uploads/recipes/{fileName}";
+				}
+
+				recipe.Ingredients = cleanedIngredients.Select(name => new Ingredient { Name = name }).ToList();
+				recipe.Steps = cleanedSteps.Select(desc => new RecipeStep { Description = desc }).ToList();
+
+				_context.Recipes.Add(recipe);
+				await _context.SaveChangesAsync();
+
+				return RedirectToAction(nameof(Profile));
+			});
 		}
 
 		public IActionResult AddRecipe()
 		{
-			return RequireAuth(() => View());
+			return RequireAuth(() => View("AddRecipe", new RecipeFormModel()));
 		}
-	}
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                var userId = EnsureUserId();
+                var recipe = await _context.Recipes
+                    .Include(r => r.Ingredients)
+                    .Include(r => r.Steps)
+                    .FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId);
+
+                if (recipe == null) return RedirectToAction(nameof(Profile));
+
+                var model = new RecipeFormModel
+                {
+                    Title = recipe.Title,
+                    Description = recipe.Description,
+                    CookTime = recipe.CookTime,
+                    Servings = recipe.Servings,
+                    Ingredients = recipe.Ingredients.OrderBy(i => i.Id).Select(i => i.Name).ToList(),
+                    Steps = recipe.Steps.OrderBy(s => s.Id).Select(s => s.Description).ToList()
+                };
+
+                ViewBag.RecipeId = recipe.Id;
+                ViewBag.ImagePath = recipe.ImagePath;
+
+                return View("Edit", model);
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, RecipeFormModel form)
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                var userId = EnsureUserId();
+                var recipe = await _context.Recipes
+                    .Include(r => r.Ingredients)
+                    .Include(r => r.Steps)
+                    .FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId);
+
+                if (recipe == null) return RedirectToAction(nameof(Profile));
+
+                var cleanedIngredients = form.Ingredients.Where(i => !string.IsNullOrWhiteSpace(i)).ToList();
+                var cleanedSteps = form.Steps.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+
+                if (!cleanedIngredients.Any())
+                    ModelState.AddModelError("Ingredients", "En az bir malzeme ekleyin.");
+
+                if (!cleanedSteps.Any())
+                    ModelState.AddModelError("Steps", "En az bir adım ekleyin.");
+
+                if (!ModelState.IsValid)
+                {
+                    ViewBag.RecipeId = id;
+                    ViewBag.ImagePath = recipe.ImagePath;
+                    return View("Edit", form);
+                }
+
+                recipe.Title = form.Title;
+                recipe.Description = form.Description;
+                recipe.CookTime = form.CookTime;
+                recipe.Servings = form.Servings;
+
+                _context.Ingredients.RemoveRange(recipe.Ingredients);
+                _context.RecipeSteps.RemoveRange(recipe.Steps);
+
+                recipe.Ingredients = cleanedIngredients
+                    .Select(name => new Ingredient { Name = name, RecipeId = recipe.Id })
+                    .ToList();
+
+                recipe.Steps = cleanedSteps
+                    .Select(desc => new RecipeStep { Description = desc, RecipeId = recipe.Id })
+                    .ToList();
+
+                if (form.Image != null)
+                {
+                    var uploadsRoot = Path.Combine(_environment.WebRootPath, "uploads", "recipes");
+                    Directory.CreateDirectory(uploadsRoot);
+                    var fileName = $"{Guid.NewGuid()}{Path.GetExtension(form.Image.FileName)}";
+                    var filePath = Path.Combine(uploadsRoot, fileName);
+                    await using var stream = System.IO.File.Create(filePath);
+                    await form.Image.CopyToAsync(stream);
+                    recipe.ImagePath = $"/uploads/recipes/{fileName}";
+                }
+
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Profile));
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                var userId = EnsureUserId();
+                var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId);
+
+                if (recipe != null)
+                {
+                    _context.Recipes.Remove(recipe);
+                    await _context.SaveChangesAsync();
+                }
+
+                return RedirectToAction(nameof(Profile));
+            });
+        }
+    }
 }

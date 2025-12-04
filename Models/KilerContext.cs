@@ -1,0 +1,32 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Kiler.Models
+{
+	public class KilerContext : DbContext
+	{
+		public KilerContext(DbContextOptions<KilerContext> options) : base(options)
+		{
+		}
+
+		public DbSet<Recipe> Recipes => Set<Recipe>();
+		public DbSet<Ingredient> Ingredients => Set<Ingredient>();
+		public DbSet<RecipeStep> RecipeSteps => Set<RecipeStep>();
+
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
+		{
+			base.OnModelCreating(modelBuilder);
+
+			modelBuilder.Entity<Recipe>()
+				.HasMany(r => r.Ingredients)
+				.WithOne(i => i.Recipe!)
+				.HasForeignKey(i => i.RecipeId)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<Recipe>()
+				.HasMany(r => r.Steps)
+				.WithOne(s => s.Recipe!)
+				.HasForeignKey(s => s.RecipeId)
+				.OnDelete(DeleteBehavior.Cascade);
+		}
+	}
+}
