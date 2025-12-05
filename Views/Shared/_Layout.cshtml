@@ -39,7 +39,7 @@
                         <a class="nav-link" asp-area="" asp-controller="App" asp-action="Recipes">Tarifler</a>
                         <a class="nav-link" asp-area="" asp-controller="App" asp-action="Assistant">AI Asistanı</a>
                         <a class="nav-link" asp-area="" asp-controller="App" asp-action="Profile">Profilim</a>
-                        @if (AuthorizationHelper.IsAdmin(Context) || AuthorizationHelper.IsEditor(Context))
+                        @if (AuthorizationHelper.IsAdmin(Context))
                         {
                             <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Dashboard">Yönetim Paneli</a>
                         }
@@ -57,8 +57,8 @@
                             <span style="font-size: 14px;">@userName</span>
                             @if (userRole != null)
                             {
-                                <span class="badge" style="background-color: @(userRole == Kiler.Models.UserRole.Admin ? "#dc3545" : userRole == Kiler.Models.UserRole.Editor ? "#007bff" : "#28a745");">
-                                    @(userRole == Kiler.Models.UserRole.Admin ? "Admin" : userRole == Kiler.Models.UserRole.Editor ? "Editör" : "Kullanıcı")
+                                <span class="badge" style="background-color: @(userRole == Kiler.Models.UserRole.Admin ? "#dc3545" : "#28a745");">
+                                    @(userRole == Kiler.Models.UserRole.Admin ? "Admin" : "Kullanıcı")
                                 </span>
                             }
                         </div>

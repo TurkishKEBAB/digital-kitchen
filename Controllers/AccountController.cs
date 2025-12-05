@@ -39,7 +39,7 @@ namespace Kiler.Controllers
 				TempData["Message"] = $"Hoş geldiniz, {user!.FirstName}! Kiler'e başarıyla giriş yaptınız.";
 
 				// Rol'e göre yönlendir
-				if (user.Role == UserRole.Admin || user.Role == UserRole.Editor)
+				if (user.Role == UserRole.Admin)
 				{
 					return RedirectToAction("Dashboard", "Admin");
 				}

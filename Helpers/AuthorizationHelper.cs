@@ -16,12 +16,6 @@ namespace Kiler.Helpers
 			return role == (int)UserRole.Admin;
 		}
 
-		public static bool IsEditor(HttpContext context)
-		{
-			var role = context.Session.GetInt32("UserRole");
-			return role == (int)UserRole.Editor || role == (int)UserRole.Admin;
-		}
-
 		public static string? GetUserEmail(HttpContext context)
 		{
 			return context.Session.GetString("UserEmail");

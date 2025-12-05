@@ -30,22 +30,10 @@ namespace Kiler.Services
 				IsActive = true,
 				CreatedAt = DateTime.Now.AddMonths(-6),
 				LastLogin = DateTime.Now.AddHours(-2)
-			},
-			new User
-			{
-				Id = 2,
-				FirstName = "Editor",
-				LastName = "User",
-				Email = "editor@kiler.com",
-				PasswordHash = HashPassword("editor123"),
-				Role = UserRole.Editor,
-				IsActive = true,
-				CreatedAt = DateTime.Now.AddMonths(-3),
-				LastLogin = DateTime.Now.AddDays(-1)
 			}
 		};
 
-		private static int NextUserId = 3;
+		private static int NextUserId = 2;
 
 		public bool Login(string email, string password, out User? user)
 		{

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kiler.Controllers
 {
-	[EditorOnly]
+	[AdminOnly]
 	public class AdminController : Controller
 	{
 		private AdminDashboardViewModel BuildModel(string menu)
@@ -23,9 +23,8 @@ namespace Kiler.Controllers
 				Users = new List<AdminUser>
 				{
 					new AdminUser { Id = "#001", Name = "John Doe", Email = "john@example.com", Role = "Admin", Status = "Active", LastLogin = "2023-10-26 10:30" },
-					new AdminUser { Id = "#002", Name = "Jane Smith", Email = "jane@example.com", Role = "Editor", Status = "Active", LastLogin = "2023-10-25 04:15" },
-					new AdminUser { Id = "#003", Name = "Peter Jones", Email = "peter@example.com", Role = "Viewer", Status = "Inactive", LastLogin = "2023-09-10 11:00" },
-					new AdminUser { Id = "#004", Name = "Alice Brown", Email = "alice@example.com", Role = "Customer", Status = "Active", LastLogin = "2023-10-26 09:00" }
+					new AdminUser { Id = "#002", Name = "Peter Jones", Email = "peter@example.com", Role = "User", Status = "Inactive", LastLogin = "2023-09-10 11:00" },
+					new AdminUser { Id = "#003", Name = "Alice Brown", Email = "alice@example.com", Role = "User", Status = "Active", LastLogin = "2023-10-26 09:00" }
 				},
 				Categories = new List<AdminCategory>
 				{
