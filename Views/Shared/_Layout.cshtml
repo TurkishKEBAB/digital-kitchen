@@ -10,6 +10,12 @@
 </head>
 @{
     var isLoggedIn = Context.Session.GetString("IsLoggedIn") == "true";
+    var fullName = Context.Session.GetString("FullName");
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        var fallback = Context.Session.GetString("UserName");
+        fullName = string.IsNullOrWhiteSpace(fallback) ? "Kiler Kullanıcısı" : fallback;
+    }
 }
 <body class="kiler-body">
     <div class="page-wrapper">
@@ -46,6 +52,7 @@
                     }
                     else
                     {
+                        <span class="nav-user-greeting">Merhaba, @fullName</span>
                         <a class="primary-button" asp-area="" asp-controller="App" asp-action="AddRecipe">Yeni Tarif Ekle</a>
                         <form class="logout-form" asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                             @Html.AntiForgeryToken()

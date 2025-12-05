@@ -6,16 +6,19 @@ using Kiler.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace Kiler.Controllers
 {
 	public class AccountController : Controller
 	{
 		private readonly KilerContext _context;
+		private readonly IConfiguration _configuration;
 
-		public AccountController(KilerContext context)
+		public AccountController(KilerContext context, IConfiguration configuration)
 		{
 			_context = context;
+			_configuration = configuration;
 		}
 
 		[HttpGet]
@@ -34,6 +37,13 @@ namespace Kiler.Controllers
 			}
 
 			var normalizedEmail = model.Email.Trim().ToLowerInvariant();
+
+			if (TryHandleAdminLogin(normalizedEmail, model.Password))
+			{
+				TempData["Message"] = "Admin paneline hos geldiniz.";
+				return RedirectToAction("Pending", "Admin");
+			}
+
 			var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == normalizedEmail);
 
 			if (user == null || !VerifyPassword(user.PasswordHash, model.Password))
@@ -97,10 +107,20 @@ namespace Kiler.Controllers
 		private void SignInUser(UserAccount user)
 		{
 			HttpContext.Session.SetString("IsLoggedIn", "true");
+			HttpContext.Session.Remove("IsAdmin");
 			HttpContext.Session.SetInt32("UserId", user.Id);
 			HttpContext.Session.SetString("UserName", user.FirstName);
 			var fullName = $"{user.FirstName} {user.LastName}".Trim();
 			HttpContext.Session.SetString("FullName", string.IsNullOrWhiteSpace(fullName) ? user.FirstName : fullName);
+		}
+
+		private void SignInAdmin(string displayName)
+		{
+			HttpContext.Session.SetString("IsLoggedIn", "true");
+			HttpContext.Session.SetString("IsAdmin", "true");
+			HttpContext.Session.Remove("UserId");
+			HttpContext.Session.SetString("UserName", displayName);
+			HttpContext.Session.SetString("FullName", displayName);
 		}
 
 		private static string HashPassword(string password)
@@ -113,6 +133,26 @@ namespace Kiler.Controllers
 		private static bool VerifyPassword(string storedHash, string password)
 		{
 			return storedHash == HashPassword(password);
+		}
+
+		private bool TryHandleAdminLogin(string normalizedEmail, string password)
+		{
+			var section = _configuration.GetSection("AdminAccount");
+			var adminEmail = section["Email"]?.Trim().ToLowerInvariant();
+			var adminPassword = section["Password"];
+			if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrEmpty(adminPassword))
+			{
+				return false;
+			}
+
+			if (adminEmail == normalizedEmail && adminPassword == password)
+			{
+				var displayName = section["DisplayName"];
+				SignInAdmin(string.IsNullOrWhiteSpace(displayName) ? "Admin" : displayName);
+				return true;
+			}
+
+			return false;
 		}
 	}
 }
