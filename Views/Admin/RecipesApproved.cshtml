@@ -1,0 +1,73 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Approved Recipes";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>Approved Recipes</h2>
+        <div class="panel-filters">
+            <input type="text" class="ghost-input" placeholder="Search recipes..." />
+            <select class="ghost-input">
+                <option>Status</option>
+                <option>Published</option>
+                <option>Draft</option>
+            </select>
+            <select class="ghost-input">
+                <option>Category</option>
+                <option>Ana Yemek</option>
+                <option>Tatlı</option>
+            </select>
+            <input type="text" class="ghost-input" placeholder="Author" />
+            <input type="text" class="ghost-input" placeholder="Approved Date" />
+            <button class="ghost-button">Clear Filters</button>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Image</th>
+                <th>Recipe Name</th>
+                <th>Category</th>
+                <th>Author</th>
+                <th>Submission Date</th>
+                <th>Last Modified</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recipe in Model.Recipes)
+            {
+                if (recipe.Status != "Approved") { continue; }
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td><img src="@recipe.ImagePath" class="table-thumb" alt="@recipe.Title" /></td>
+                    <td class="link-cell">@recipe.Title</td>
+                    <td>@recipe.Category</td>
+                    <td class="link-cell">@recipe.Author</td>
+                    <td>@recipe.SubmittedAt</td>
+                    <td>@recipe.LastUpdated</td>
+                    <td class="actions">
+                        <button class="btn-icon">✏️</button>
+                        <button class="btn-icon">🗑</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="table-footer">
+        <div>
+            <span>4 items selected</span>
+            <select class="ghost-input">
+                <option>Bulk Actions</option>
+                <option>Unpublish</option>
+            </select>
+            <button class="ghost-button">Apply</button>
+        </div>
+        <div class="pagination">
+            <span>Showing 1 to 5 of 57 entries</span>
+        </div>
+    </div>
+</section>

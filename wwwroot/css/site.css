@@ -419,6 +419,11 @@ a {
     cursor: pointer;
 }
 
+.admin-header .ghost-button {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
 .access-hint {
     font-size: 0.9rem;
     color: var(--kiler-muted);
@@ -704,6 +709,247 @@ a {
     gap: 0.5rem;
     flex-wrap: wrap;
     align-items: center;
+}
+
+.admin-shell {
+    display: flex;
+    min-height: 100vh;
+    background: #eef2ff;
+}
+
+.admin-sidebar {
+    width: 240px;
+    background: #1f2a44;
+    color: #fff;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.sidebar-brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.sidebar-section p {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.sidebar-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.sidebar-section li a {
+    color: rgba(255, 255, 255, 0.8);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    display: block;
+}
+
+.sidebar-section li.active a,
+.sidebar-section li a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+.admin-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-header {
+    background: #0f172a;
+    color: #fff;
+    padding: 1.25rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.4);
+}
+
+.admin-profile img {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+}
+
+.admin-profile .profile-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.admin-profile .name {
+    margin: 0;
+    font-weight: 600;
+    color: #fff;
+}
+
+.admin-profile .role {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+}
+
+.admin-logout {
+    margin: 0;
+}
+
+.admin-content {
+    padding: 2rem;
+    overflow: auto;
+}
+
+.admin-panel-card {
+    background: #fff;
+    border-radius: 1.5rem;
+    border: 1px solid var(--kiler-border);
+    padding: 1.5rem;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.05);
+    margin-bottom: 2rem;
+}
+
+.panel-title {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.panel-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.admin-table {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--kiler-border);
+    font-size: 0.95rem;
+}
+
+.table-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+.actions {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.btn-approve {
+    background: #16c47f;
+    border: none;
+    color: #fff;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+}
+
+.btn-reject {
+    background: #f43f5e;
+    border: none;
+    color: #fff;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+}
+
+.btn-icon {
+    border: 1px solid var(--kiler-border);
+    background: #fff;
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
+}
+
+.link-cell {
+    color: var(--kiler-blue);
+    font-weight: 600;
+}
+
+.table-footer,
+.pagination {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status-pill {
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-pill.approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-pill.pending {
+    background: #fef9c3;
+    color: #a16207;
+}
+
+.status-pill.rejected,
+.status-pill.inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status-pill.active {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.settings-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.settings-card {
+    background: #f8fafc;
+    border-radius: 1rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 .recipe-modal {
