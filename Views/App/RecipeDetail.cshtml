@@ -57,9 +57,24 @@
 
         <div class="comment-card">
             <h3>Yorumlar</h3>
-            <p>Yağmur: Çok güzel oldu, tarif için teşekkürler!</p>
-            <textarea placeholder="Yorumunuzu yazın..."></textarea>
-            <button class="primary-button" type="button">Yorum Yap</button>
+            @if (Model.Comments.Count > 0)
+            {
+                <ul>
+                    @foreach (var comment in Model.Comments)
+                    {
+                        <li><strong>@comment.Author:</strong> @comment.Content</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>Henüz yorum yok.</p>
+            }
+            <form asp-action="AddComment" asp-controller="App" asp-route-id="@Model.Recipe.Id" method="post">
+                @Html.AntiForgeryToken()
+                <textarea name="content" placeholder="Yorumunuzu yazın..." required></textarea>
+                <button class="primary-button" type="submit">Yorum Yap</button>
+            </form>
         </div>
     </aside>
 </div>

@@ -34,5 +34,7 @@ namespace Kiler.Models
 		public IReadOnlyList<Ingredient> Ingredients { get; set; } = Array.Empty<Ingredient>();
 
 		public IReadOnlyList<RecipeStep> Steps { get; set; } = Array.Empty<RecipeStep>();
+
+		public IReadOnlyList<RecipeComment> Comments { get; set; } = Array.Empty<RecipeComment>();
 	}
 }

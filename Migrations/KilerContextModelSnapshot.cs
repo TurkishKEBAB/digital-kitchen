@@ -84,6 +84,37 @@ namespace Kiler.Migrations
                     b.ToTable("Recipes");
                 });
 
+            modelBuilder.Entity("Kiler.Models.RecipeComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("RecipeComments");
+                });
+
             modelBuilder.Entity("Kiler.Models.RecipeStep", b =>
                 {
                     b.Property<int>("Id")
@@ -117,6 +148,17 @@ namespace Kiler.Migrations
                     b.Navigation("Recipe");
                 });
 
+            modelBuilder.Entity("Kiler.Models.RecipeComment", b =>
+                {
+                    b.HasOne("Kiler.Models.Recipe", "Recipe")
+                        .WithMany("Comments")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+                });
+
             modelBuilder.Entity("Kiler.Models.RecipeStep", b =>
                 {
                     b.HasOne("Kiler.Models.Recipe", "Recipe")
@@ -130,6 +172,8 @@ namespace Kiler.Migrations
 
             modelBuilder.Entity("Kiler.Models.Recipe", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Ingredients");
 
                     b.Navigation("Steps");

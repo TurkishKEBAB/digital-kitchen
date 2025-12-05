@@ -31,5 +31,7 @@ namespace Kiler.Models
 		public List<Ingredient> Ingredients { get; set; } = new();
 
 		public List<RecipeStep> Steps { get; set; } = new();
+
+		public List<RecipeComment> Comments { get; set; } = new();
 	}
 }

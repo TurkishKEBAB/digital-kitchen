@@ -11,6 +11,7 @@ namespace Kiler.Models
 		public DbSet<Recipe> Recipes => Set<Recipe>();
 		public DbSet<Ingredient> Ingredients => Set<Ingredient>();
 		public DbSet<RecipeStep> RecipeSteps => Set<RecipeStep>();
+		public DbSet<RecipeComment> RecipeComments => Set<RecipeComment>();
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
@@ -26,6 +27,12 @@ namespace Kiler.Models
 				.HasMany(r => r.Steps)
 				.WithOne(s => s.Recipe!)
 				.HasForeignKey(s => s.RecipeId)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<Recipe>()
+				.HasMany(r => r.Comments)
+				.WithOne(c => c.Recipe!)
+				.HasForeignKey(c => c.RecipeId)
 				.OnDelete(DeleteBehavior.Cascade);
 		}
 	}

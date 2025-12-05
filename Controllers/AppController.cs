@@ -125,18 +125,19 @@ namespace Kiler.Controllers
             return RequireAuth(() => View(HomeContentProvider.Create()));
         }
 
-        public async Task<IActionResult> RecipeDetail(int id)
-        {
-            return await RequireAuthAsync(async () =>
-            {
-                var recipe = await _context.Recipes
-                    .Include(r => r.Ingredients)
-                    .Include(r => r.Steps)
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(r => r.Id == id);
+		public async Task<IActionResult> RecipeDetail(int id)
+		{
+			return await RequireAuthAsync(async () =>
+			{
+				var recipe = await _context.Recipes
+					.Include(r => r.Ingredients)
+					.Include(r => r.Steps)
+					.Include(r => r.Comments)
+					.AsNoTracking()
+					.FirstOrDefaultAsync(r => r.Id == id);
 
-                if (recipe == null)
-                {
+				if (recipe == null)
+				{
                     return RedirectToAction(nameof(Recipes));
                 }
 
@@ -146,7 +147,8 @@ namespace Kiler.Controllers
                 {
                     Recipe = recipe,
                     Ingredients = recipe.Ingredients.OrderBy(i => i.Id).ToList(),
-                    Steps = recipe.Steps.OrderBy(s => s.Id).ToList()
+                    Steps = recipe.Steps.OrderBy(s => s.Id).ToList(),
+                    Comments = recipe.Comments.OrderByDescending(c => c.CreatedAt).ToList()
                 };
 
                 return View(model);
@@ -328,6 +330,40 @@ namespace Kiler.Controllers
 
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Profile));
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(int id, string content, string? author = null)
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id);
+                if (recipe == null)
+                {
+                    return RedirectToAction(nameof(Recipes));
+                }
+
+                if (string.IsNullOrWhiteSpace(content))
+                {
+                    return RedirectToAction(nameof(RecipeDetail), new { id });
+                }
+
+                var commenter = string.IsNullOrWhiteSpace(author)
+                    ? $"Kiler Kullanıcısı #{EnsureUserId()}"
+                    : author.Trim();
+
+                _context.RecipeComments.Add(new RecipeComment
+                {
+                    RecipeId = recipe.Id,
+                    Author = commenter,
+                    Content = content.Trim()
+                });
+
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(RecipeDetail), new { id });
             });
         }
 
