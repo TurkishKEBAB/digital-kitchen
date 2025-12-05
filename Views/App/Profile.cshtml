@@ -2,14 +2,15 @@
 @{
     ViewData["Title"] = "Profilim";
     var recipeCount = Model.FeaturedRecipes?.Count() ?? 0;
+    var displayName = ViewBag.UserFullName as string ?? "Kiler Kullan?c?s?";
 }
 
 <section class="profile-hero">
     <div class="profile-hero__info">
         <img src="~/images/profile-avatar.svg" alt="Profil" class="profile-avatar" />
         <div>
-            <h1>Nefis Yemek Tariflerim</h1>
-            <p>@recipeCount Tarif Paylaştı</p>
+            <h1>@displayName</h1>
+            <p>@recipeCount tarif paylaştı</p>
         </div>
     </div>
     <div class="profile-hero__actions">

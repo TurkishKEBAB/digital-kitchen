@@ -12,6 +12,7 @@ namespace Kiler.Models
 		public string ImagePath { get; set; } = string.Empty;
 		public string Badge { get; set; } = string.Empty;
 		public string Slug { get; set; } = string.Empty;
+		public string OwnerName { get; set; } = string.Empty;
 	}
 
 	public class CategoryCard

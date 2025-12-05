@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -45,33 +46,44 @@ namespace Kiler.Controllers
             return next();
         }
 
-        private int EnsureUserId()
-        {
-            var userId = HttpContext.Session.GetInt32("UserId");
-            if (userId.HasValue)
-            {
-                return userId.Value;
-            }
+		private int EnsureUserId()
+		{
+			var userId = HttpContext.Session.GetInt32("UserId");
+			if (!userId.HasValue)
+			{
+				throw new InvalidOperationException("Kullanıcı oturum bilgisi bulunamadı.");
+			}
 
-            var generatedId = Math.Abs(HashCode.Combine(HttpContext.Session.Id));
-            HttpContext.Session.SetInt32("UserId", generatedId);
-            return generatedId;
-        }
+			return userId.Value;
+		}
 
-        private static RecipeCard MapToCard(Recipe recipe)
+		private string GetSessionFullName()
+		{
+			var fullName = HttpContext.Session.GetString("FullName");
+			if (!string.IsNullOrWhiteSpace(fullName))
+			{
+				return fullName;
+			}
+
+			var fallback = HttpContext.Session.GetString("UserName");
+			return string.IsNullOrWhiteSpace(fallback) ? $"Kiler Kullanıcısı #{EnsureUserId()}" : fallback;
+		}
+
+            private static RecipeCard MapToCard(Recipe recipe, string ownerName)
         {
             return new RecipeCard
             {
                 Title = recipe.Title,
                 Description = recipe.Description,
                 Duration = $"{recipe.CookTime} dk",
-                Servings = $"{recipe.Servings} kişi",
+                Servings = $"{recipe.Servings} ki?i",
                 ImagePath = recipe.ImagePath,
-                Slug = recipe.Id.ToString()
+                Slug = recipe.Id.ToString(),
+                OwnerName = ownerName
             };
         }
 
-        private static RecipeCard MapToDietCard(Recipe recipe)
+    private static RecipeCard MapToDietCard(Recipe recipe, string ownerName)
         {
             var firstTag = string.IsNullOrWhiteSpace(recipe.DietTags)
                 ? string.Empty
@@ -82,11 +94,44 @@ namespace Kiler.Controllers
                 Title = recipe.Title,
                 Description = recipe.Description,
                 Duration = $"{recipe.CookTime} dk",
-                Servings = $"{recipe.Servings} kişi",
+                Servings = $"{recipe.Servings} ki?i",
                 ImagePath = recipe.ImagePath,
                 Badge = firstTag,
-                Slug = recipe.Id.ToString()
+                Slug = recipe.Id.ToString(),
+                OwnerName = ownerName
             };
+        }
+
+        private static string ResolveOwnerName(IReadOnlyDictionary<int, string> lookup, int userId)
+        {
+            if (lookup.TryGetValue(userId, out var name) && !string.IsNullOrWhiteSpace(name))
+            {
+                return name;
+            }
+
+            return $"Kiler Kullanıcısı #{userId}";
+        }
+
+        private async Task<Dictionary<int, string>> BuildOwnerLookupAsync(IEnumerable<int> userIds)
+        {
+            var ids = userIds.Where(id => id > 0).Distinct().ToList();
+            if (!ids.Any())
+            {
+                return new Dictionary<int, string>();
+            }
+
+            var users = await _context.Users
+                .AsNoTracking()
+                .Where(u => ids.Contains(u.Id))
+                .ToListAsync();
+
+            return users.ToDictionary(
+                u => u.Id,
+                u =>
+                {
+                    var fullName = $"{u.FirstName} {u.LastName}".Trim();
+                    return string.IsNullOrWhiteSpace(fullName) ? u.FirstName : fullName;
+                });
         }
 
         private async Task<HomePageViewModel> BuildHomeModelAsync(IQueryable<Recipe> queryable, int? take = null)
@@ -101,24 +146,27 @@ namespace Kiler.Controllers
                 recipes = recipes.Take(take.Value);
             }
 
-            var recipeList = await recipes.ToListAsync();
+			var recipeList = await recipes.ToListAsync();
 
-            baseModel.FeaturedRecipes = recipeList
-                .Select(MapToCard)
-                .ToList();
+			var dietRecipes = await _context.Recipes
+				.AsNoTracking()
+				.Where(r => !string.IsNullOrWhiteSpace(r.DietTags))
+				.OrderByDescending(r => r.CreatedAt)
+				.ToListAsync();
 
-            var dietRecipes = await _context.Recipes
-                .AsNoTracking()
-                .Where(r => !string.IsNullOrWhiteSpace(r.DietTags))
-                .OrderByDescending(r => r.CreatedAt)
-                .ToListAsync();
+			var ownerLookup = await BuildOwnerLookupAsync(
+				recipeList.Select(r => r.UserId).Concat(dietRecipes.Select(r => r.UserId)));
 
-            if (dietRecipes.Any())
-            {
-                baseModel.SpecialDietRecipes = dietRecipes
-                    .Take(3)
-                    .Select(MapToDietCard)
-                    .ToList();
+			baseModel.FeaturedRecipes = recipeList
+				.Select(r => MapToCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
+				.ToList();
+
+			if (dietRecipes.Any())
+			{
+				baseModel.SpecialDietRecipes = dietRecipes
+					.Take(3)
+					.Select(r => MapToDietCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
+					.ToList();
 
                 var dietPlans = dietRecipes
                     .SelectMany(r => r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -191,6 +239,8 @@ namespace Kiler.Controllers
 					.Where(r => !string.IsNullOrWhiteSpace(r.DietTags))
 					.ToListAsync();
 
+				var ownerLookup = await BuildOwnerLookupAsync(dietRecipesAll.Select(r => r.UserId));
+
 				var allTagList = dietRecipesAll
 					.SelectMany(r => r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()))
 					.Distinct()
@@ -213,10 +263,12 @@ namespace Kiler.Controllers
 					ViewBag.SelectedDiet = string.Empty;
 				}
 
-				dietRecipes = dietRecipes.OrderByDescending(r => r.CreatedAt);
+				var orderedRecipes = dietRecipes
+					.OrderByDescending(r => r.CreatedAt)
+					.ToList();
 
-				baseModel.SpecialDietRecipes = dietRecipes
-					.Select(MapToDietCard)
+				baseModel.SpecialDietRecipes = orderedRecipes
+					.Select(r => MapToDietCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
 					.ToList();
 
 				baseModel.SpecialDiets = allTagList
@@ -258,17 +310,26 @@ namespace Kiler.Controllers
                     return RedirectToAction(nameof(Recipes));
                 }
 
-                ViewBag.IsOwner = recipe.UserId == EnsureUserId();
+				ViewBag.IsOwner = recipe.UserId == EnsureUserId();
 
-                var model = new RecipeDetailViewModel
-                {
-                    Recipe = recipe,
-                    Ingredients = recipe.Ingredients.OrderBy(i => i.Id).ToList(),
-                    Steps = recipe.Steps.OrderBy(s => s.Id).ToList(),
-                    Comments = recipe.Comments.OrderByDescending(c => c.CreatedAt).ToList()
-                };
+				var ownerName = await _context.Users
+					.AsNoTracking()
+					.Where(u => u.Id == recipe.UserId)
+					.Select(u => $"{u.FirstName} {u.LastName}".Trim())
+					.FirstOrDefaultAsync();
 
-                return View(model);
+				var model = new RecipeDetailViewModel
+				{
+					Recipe = recipe,
+					Ingredients = recipe.Ingredients.OrderBy(i => i.Id).ToList(),
+					Steps = recipe.Steps.OrderBy(s => s.Id).ToList(),
+					Comments = recipe.Comments.OrderByDescending(c => c.CreatedAt).ToList(),
+					OwnerName = string.IsNullOrWhiteSpace(ownerName)
+						? $"Kiler Kullanıcısı #{recipe.UserId}"
+						: ownerName
+				};
+
+				return View(model);
             });
         }
 
@@ -277,6 +338,7 @@ namespace Kiler.Controllers
 			return await RequireAuthAsync(async () =>
 			{
 				var userId = EnsureUserId();
+				ViewBag.UserFullName = GetSessionFullName();
 				var model = await BuildHomeModelAsync(_context.Recipes.Where(r => r.UserId == userId));
 				return View(model);
 			});
@@ -473,9 +535,9 @@ namespace Kiler.Controllers
                     return RedirectToAction(nameof(RecipeDetail), new { id });
                 }
 
-                var commenter = string.IsNullOrWhiteSpace(author)
-                    ? $"Kiler Kullanıcısı #{EnsureUserId()}"
-                    : author.Trim();
+				var commenter = string.IsNullOrWhiteSpace(author)
+					? GetSessionFullName()
+					: author.Trim();
 
                 _context.RecipeComments.Add(new RecipeComment
                 {

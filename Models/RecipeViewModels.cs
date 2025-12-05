@@ -42,5 +42,7 @@ namespace Kiler.Models
 		public IReadOnlyList<RecipeStep> Steps { get; set; } = Array.Empty<RecipeStep>();
 
 		public IReadOnlyList<RecipeComment> Comments { get; set; } = Array.Empty<RecipeComment>();
+
+		public string OwnerName { get; set; } = string.Empty;
 	}
 }

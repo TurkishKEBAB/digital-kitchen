@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Kiler.Models;
@@ -19,20 +20,53 @@ namespace Kiler.Controllers
 			_context = context;
 		}
 
-		private static RecipeCard MapToCard(Recipe recipe)
+				private static RecipeCard MapToCard(Recipe recipe, string ownerName)
 		{
 			return new RecipeCard
 			{
 				Title = recipe.Title,
 				Description = recipe.Description,
 				Duration = $"{recipe.CookTime} dk",
-				Servings = $"{recipe.Servings} kişi",
+				Servings = $"{recipe.Servings} ki?i",
 				ImagePath = recipe.ImagePath,
-				Slug = recipe.Id.ToString()
+				Slug = recipe.Id.ToString(),
+				OwnerName = ownerName
 			};
 		}
 
-		public async Task<IActionResult> Index()
+		private static string ResolveOwnerName(IReadOnlyDictionary<int, string> lookup, int userId)
+		{
+			if (lookup.TryGetValue(userId, out var name) && !string.IsNullOrWhiteSpace(name))
+			{
+				return name;
+			}
+
+			return $"Kiler Kullan?c?s? #{userId}";
+		}
+
+		private async Task<Dictionary<int, string>> BuildOwnerLookupAsync(IEnumerable<int> userIds)
+		{
+			var ids = userIds.Where(id => id > 0).Distinct().ToList();
+			if (!ids.Any())
+			{
+				return new Dictionary<int, string>();
+			}
+
+			var users = await _context.Users
+				.AsNoTracking()
+				.Where(u => ids.Contains(u.Id))
+				.ToListAsync();
+
+			return users.ToDictionary(
+				u => u.Id,
+				u =>
+				{
+					var fullName = $"{u.FirstName} {u.LastName}".Trim();
+					return string.IsNullOrWhiteSpace(fullName) ? u.FirstName : fullName;
+				});
+		}
+
+public async Task<IActionResult> Index()
 		{
 			if (HttpContext.Session.GetString("IsLoggedIn") == "true")
 			{
@@ -46,18 +80,21 @@ namespace Kiler.Controllers
 				.Take(3)
 				.ToListAsync();
 
-			if (latestRecipes.Any())
-			{
-				model.FeaturedRecipes = latestRecipes
-					.Select(MapToCard)
-					.ToList();
-			}
-
 			var dietRecipes = await _context.Recipes
 				.AsNoTracking()
 				.Where(r => !string.IsNullOrWhiteSpace(r.DietTags))
 				.OrderByDescending(r => r.CreatedAt)
 				.ToListAsync();
+
+			var ownerLookup = await BuildOwnerLookupAsync(
+				latestRecipes.Select(r => r.UserId).Concat(dietRecipes.Select(r => r.UserId)));
+
+			if (latestRecipes.Any())
+			{
+				model.FeaturedRecipes = latestRecipes
+					.Select(r => MapToCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
+					.ToList();
+			}
 
 			if (dietRecipes.Any())
 			{
@@ -71,15 +108,16 @@ namespace Kiler.Controllers
 							Title = r.Title,
 							Description = r.Description,
 							Duration = $"{r.CookTime} dk",
-							Servings = $"{r.Servings} kişi",
+							Servings = $"{r.Servings} ki?i",
 							ImagePath = r.ImagePath,
 							Badge = firstTag,
-							Slug = r.Id.ToString()
+							Slug = r.Id.ToString(),
+							OwnerName = ResolveOwnerName(ownerLookup, r.UserId)
 						};
 					})
 					.ToList();
 
-				model.SpecialDiets = dietRecipes
+								model.SpecialDiets = dietRecipes
 					.SelectMany(r => r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()))
 					.GroupBy(tag => tag)
 					.Select(g => new DietPlan

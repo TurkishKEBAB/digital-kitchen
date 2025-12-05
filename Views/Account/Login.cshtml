@@ -1,3 +1,4 @@
+@model Kiler.Models.LoginViewModel
 @{
     ViewData["Title"] = "Giriş Yap";
 }
@@ -8,11 +9,15 @@
         <p class="form-subtitle">Tariflerini kaydetmek için hesabına giriş yap.</p>
         <form asp-controller="Account" asp-action="Login" method="post" class="stack-form">
             @Html.AntiForgeryToken()
-            <label for="email">E-posta Adresi</label>
-            <input id="email" type="email" placeholder="ornek@mail.com" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <label for="password">Şifre</label>
-            <input id="password" type="password" placeholder="••••••" />
+            <label asp-for="Email">E-posta Adresi</label>
+            <input asp-for="Email" type="email" placeholder="ornek@mail.com" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+
+            <label asp-for="Password">Şifre</label>
+            <input asp-for="Password" type="password" placeholder="••••••" />
+            <span asp-validation-for="Password" class="text-danger"></span>
 
             <button type="submit" class="primary-button form-button">Giriş Yap</button>
         </form>
@@ -22,3 +27,7 @@
         </p>
     </div>
 </section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

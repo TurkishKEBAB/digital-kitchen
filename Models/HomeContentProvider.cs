@@ -8,7 +8,7 @@ namespace Kiler.Models
     {
         public static HomePageViewModel Create()
         {
-            return new HomePageViewModel
+            var model = new HomePageViewModel
             {
                 HeroTitle = "Kiler'inde Ne Varsa Sofranda O Var.",
                 HeroSubtitle = "Elindeki malzemeleri yaz, yapay zeka sana özel tarifler oluştursun.",
@@ -114,6 +114,24 @@ namespace Kiler.Models
                     }
                 }
             };
+
+            AssignOwnerName(model.FeaturedRecipes);
+            AssignOwnerName(model.SpecialDietRecipes);
+
+            return model;
+        }
+
+
+        private static void AssignOwnerName(IEnumerable<RecipeCard> cards)
+        {
+            const string fallback = "Kiler Toplulu?u";
+            foreach (var card in cards)
+            {
+                if (string.IsNullOrWhiteSpace(card.OwnerName))
+                {
+                    card.OwnerName = fallback;
+                }
+            }
         }
 
         public static RecipeCard? FindRecipe(string? slug)
