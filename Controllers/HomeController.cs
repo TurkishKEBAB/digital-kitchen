@@ -53,6 +53,60 @@ namespace Kiler.Controllers
 					.ToList();
 			}
 
+			var dietRecipes = await _context.Recipes
+				.AsNoTracking()
+				.Where(r => !string.IsNullOrWhiteSpace(r.DietTags))
+				.OrderByDescending(r => r.CreatedAt)
+				.ToListAsync();
+
+			if (dietRecipes.Any())
+			{
+				model.SpecialDietRecipes = dietRecipes
+					.Take(3)
+					.Select(r =>
+					{
+						var firstTag = r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).FirstOrDefault() ?? string.Empty;
+						return new RecipeCard
+						{
+							Title = r.Title,
+							Description = r.Description,
+							Duration = $"{r.CookTime} dk",
+							Servings = $"{r.Servings} kişi",
+							ImagePath = r.ImagePath,
+							Badge = firstTag,
+							Slug = r.Id.ToString()
+						};
+					})
+					.ToList();
+
+				model.SpecialDiets = dietRecipes
+					.SelectMany(r => r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()))
+					.GroupBy(tag => tag)
+					.Select(g => new DietPlan
+					{
+						Title = g.Key,
+						Description = $"{g.Count()} tarif",
+						Badge = g.Key
+					})
+					.ToList();
+			}
+
+			var categories = await _context.Recipes
+				.AsNoTracking()
+				.GroupBy(r => r.Category)
+				.Select(g => new CategoryCard
+				{
+					Title = g.Key,
+					RecipeCount = g.Count()
+				})
+				.OrderByDescending(c => c.RecipeCount)
+				.ToListAsync();
+
+			if (categories.Any())
+			{
+				model.PopularCategories = categories;
+			}
+
 			return View(model);
 		}
 

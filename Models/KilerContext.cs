@@ -12,6 +12,7 @@ namespace Kiler.Models
 		public DbSet<Ingredient> Ingredients => Set<Ingredient>();
 		public DbSet<RecipeStep> RecipeSteps => Set<RecipeStep>();
 		public DbSet<RecipeComment> RecipeComments => Set<RecipeComment>();
+		public DbSet<Category> Categories => Set<Category>();
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{

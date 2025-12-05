@@ -21,7 +21,7 @@ namespace Kiler.Controllers
             _environment = environment;
         }
 
-        private bool IsAuthorized => HttpContext.Session.GetString("IsLoggedIn") == "true";
+		private bool IsAuthorized => HttpContext.Session.GetString("IsLoggedIn") == "true";
 
         private IActionResult RequireAuth(Func<IActionResult> next)
         {
@@ -71,6 +71,24 @@ namespace Kiler.Controllers
             };
         }
 
+        private static RecipeCard MapToDietCard(Recipe recipe)
+        {
+            var firstTag = string.IsNullOrWhiteSpace(recipe.DietTags)
+                ? string.Empty
+                : recipe.DietTags.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).FirstOrDefault() ?? string.Empty;
+
+            return new RecipeCard
+            {
+                Title = recipe.Title,
+                Description = recipe.Description,
+                Duration = $"{recipe.CookTime} dk",
+                Servings = $"{recipe.Servings} kişi",
+                ImagePath = recipe.ImagePath,
+                Badge = firstTag,
+                Slug = recipe.Id.ToString()
+            };
+        }
+
         private async Task<HomePageViewModel> BuildHomeModelAsync(IQueryable<Recipe> queryable, int? take = null)
         {
             var baseModel = HomeContentProvider.Create();
@@ -89,8 +107,53 @@ namespace Kiler.Controllers
                 .Select(MapToCard)
                 .ToList();
 
-            return baseModel;
-        }
+            var dietRecipes = await _context.Recipes
+                .AsNoTracking()
+                .Where(r => !string.IsNullOrWhiteSpace(r.DietTags))
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
+            if (dietRecipes.Any())
+            {
+                baseModel.SpecialDietRecipes = dietRecipes
+                    .Take(3)
+                    .Select(MapToDietCard)
+                    .ToList();
+
+                var dietPlans = dietRecipes
+                    .SelectMany(r => r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(t => t.Trim()))
+                    .GroupBy(tag => tag)
+                    .Select(g => new DietPlan
+                    {
+                        Title = g.Key,
+                        Description = $"{g.Count()} tarif",
+                        Badge = g.Key
+                    })
+                    .OrderByDescending(d => d.Description)
+                    .ToList();
+
+                baseModel.SpecialDiets = dietPlans;
+            }
+
+            var categoryCounts = await queryable
+                .AsNoTracking()
+                .GroupBy(r => r.Category)
+                .Select(g => new CategoryCard
+                {
+					Title = g.Key,
+					RecipeCount = g.Count()
+				})
+				.OrderByDescending(c => c.RecipeCount)
+				.ToListAsync();
+
+			if (categoryCounts.Any())
+			{
+				baseModel.PopularCategories = categoryCounts;
+			}
+
+			return baseModel;
+		}
 
         public async Task<IActionResult> Dashboard()
         {
@@ -101,19 +164,73 @@ namespace Kiler.Controllers
             });
         }
 
-        public async Task<IActionResult> Recipes()
+        public async Task<IActionResult> Recipes(string? category)
         {
             return await RequireAuthAsync(async () =>
             {
-                var model = await BuildHomeModelAsync(_context.Recipes);
-                return View(model);
+                IQueryable<Recipe> query = _context.Recipes;
+				if (!string.IsNullOrWhiteSpace(category))
+				{
+					query = query.Where(r => r.Category == category);
+				}
+
+				var model = await BuildHomeModelAsync(query);
+				ViewBag.SelectedCategory = category ?? string.Empty;
+				return View(model);
             });
         }
 
-        public IActionResult DietPlans()
-        {
-            return RequireAuth(() => View(HomeContentProvider.Create()));
-        }
+		public async Task<IActionResult> DietPlans(string? diet)
+		{
+			return await RequireAuthAsync(async () =>
+			{
+				var baseModel = HomeContentProvider.Create();
+
+				var dietRecipesAll = await _context.Recipes
+					.AsNoTracking()
+					.Where(r => !string.IsNullOrWhiteSpace(r.DietTags))
+					.ToListAsync();
+
+				var allTagList = dietRecipesAll
+					.SelectMany(r => r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()))
+					.Distinct()
+					.OrderBy(t => t)
+					.ToList();
+
+				IEnumerable<Recipe> dietRecipes = dietRecipesAll;
+
+				if (!string.IsNullOrWhiteSpace(diet))
+				{
+					dietRecipes = dietRecipes.Where(r =>
+						(r.DietTags ?? string.Empty)
+							.Split(',', StringSplitOptions.RemoveEmptyEntries)
+							.Select(t => t.Trim())
+							.Any(t => string.Equals(t, diet, StringComparison.OrdinalIgnoreCase)));
+					ViewBag.SelectedDiet = diet;
+				}
+				else
+				{
+					ViewBag.SelectedDiet = string.Empty;
+				}
+
+				dietRecipes = dietRecipes.OrderByDescending(r => r.CreatedAt);
+
+				baseModel.SpecialDietRecipes = dietRecipes
+					.Select(MapToDietCard)
+					.ToList();
+
+				baseModel.SpecialDiets = allTagList
+					.Select(tag => new DietPlan
+					{
+						Title = tag,
+						Description = tag,
+						Badge = tag
+					})
+					.ToList();
+
+				return View(baseModel);
+			});
+		}
 
         public IActionResult Categories()
         {
@@ -173,11 +290,11 @@ namespace Kiler.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> RecipeCreate(RecipeFormModel form)
-		{
-			return await RequireAuthAsync(async () =>
-			{
-				if (form.Ingredients.Count == 0)
+        public async Task<IActionResult> RecipeCreate(RecipeFormModel form)
+        {
+            return await RequireAuthAsync(async () =>
+            {
+                if (form.Ingredients.Count == 0)
 				{
 					form.Ingredients.Add(string.Empty);
 				}
@@ -201,19 +318,21 @@ namespace Kiler.Controllers
 				}
 
 				if (!ModelState.IsValid)
-				{
-					return View("AddRecipe", form);
-				}
+                {
+                    return View("AddRecipe", form);
+                }
 
-				var recipe = new Recipe
-				{
-					Title = form.Title,
-					Description = form.Description,
-					CookTime = form.CookTime,
-					Servings = form.Servings,
-					UserId = EnsureUserId(),
-					CreatedAt = DateTime.UtcNow
-				};
+                var recipe = new Recipe
+                {
+                    Title = form.Title,
+                    Description = form.Description,
+                    CookTime = form.CookTime,
+                    Servings = form.Servings,
+                    Category = form.Category,
+                    DietTags = form.DietTags != null ? string.Join(",", form.DietTags) : null,
+                    UserId = EnsureUserId(),
+                    CreatedAt = DateTime.UtcNow
+                };
 
 				if (form.Image != null && form.Image.Length > 0)
 				{
@@ -260,6 +379,8 @@ namespace Kiler.Controllers
                     Description = recipe.Description,
                     CookTime = recipe.CookTime,
                     Servings = recipe.Servings,
+                    Category = recipe.Category,
+                    DietTags = string.IsNullOrWhiteSpace(recipe.DietTags) ? new List<string>() : recipe.DietTags.Split(',').ToList(),
                     Ingredients = recipe.Ingredients.OrderBy(i => i.Id).Select(i => i.Name).ToList(),
                     Steps = recipe.Steps.OrderBy(s => s.Id).Select(s => s.Description).ToList()
                 };
@@ -305,6 +426,8 @@ namespace Kiler.Controllers
                 recipe.Description = form.Description;
                 recipe.CookTime = form.CookTime;
                 recipe.Servings = form.Servings;
+                recipe.Category = form.Category;
+                recipe.DietTags = form.DietTags != null ? string.Join(",", form.DietTags) : null;
 
                 _context.Ingredients.RemoveRange(recipe.Ingredients);
                 _context.RecipeSteps.RemoveRange(recipe.Steps);

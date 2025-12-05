@@ -34,10 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const titleEl = resultBox.querySelector('.result-title');
         const bodyEl = resultBox.querySelector('.result-body');
         if (titleEl) {
-            titleEl.textContent = ${suggestion.toUpperCase()} ile AI Tarifi;
+            titleEl.textContent = `${suggestion.toUpperCase()} ile AI Tarifi`;
         }
         if (bodyEl) {
-            bodyEl.textContent = ${suggestion} kullanarak 25 dakikada hazırlayabileceğiniz sağlıklı bir tavada pişirme menüsü öneriyoruz.;
+            bodyEl.textContent = `${suggestion} kullanarak 25 dakikada hazırlayabileceğiniz sağlıklı bir tavada pişirme menüsü öneriyoruz.`;
         }
         resultBox.removeAttribute('hidden');
     });
@@ -45,11 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const chips = document.querySelectorAll('.diet-filter .filter-chip');
     const dietCards = document.querySelectorAll('.filter-area [data-tag]');
 
+    const normalize = (text) => (text || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
     const applyFilter = (filter) => {
+        const normalizedFilter = normalize(filter);
         dietCards.forEach(card => {
             if (!(card instanceof HTMLElement)) return;
-            const tag = card.dataset.tag ?? '';
-            const matches = filter === 'all' || tag === filter;
+            const tag = normalize(card.dataset.tag ?? '');
+            const matches = normalizedFilter === 'all' || tag === normalizedFilter;
             card.hidden = !matches;
         });
     };

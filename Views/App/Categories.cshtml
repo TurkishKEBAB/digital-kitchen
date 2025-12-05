@@ -18,7 +18,7 @@
         <article class="category-card" id="@fragment">
             <p class="category-title">@category.Title</p>
             <p class="category-count">@category.RecipeCount tarif</p>
-            <a class="primary-button" asp-action="Recipes">Tariflere Git</a>
+            <a class="primary-button" asp-action="Recipes" asp-route-category="@category.Title">Tariflere Git</a>
         </article>
     }
 </div>

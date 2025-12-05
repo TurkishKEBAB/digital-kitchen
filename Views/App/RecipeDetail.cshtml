@@ -44,8 +44,16 @@
         <div class="ingredients-card">
             <h3>Temel Bilgiler</h3>
             <div class="detail-meta">
+                <span class="meta-pill">@Model.Recipe.Category</span>
                 <span class="meta-pill">Pişirme: @Model.Recipe.CookTime dk</span>
                 <span class="meta-pill">@Model.Recipe.Servings kişi</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Recipe.DietTags))
+                {
+                    foreach (var tag in Model.Recipe.DietTags.Split(','))
+                    {
+                        <span class="meta-pill">@tag</span>
+                    }
+                }
             </div>
             <ul>
                 @foreach (var ingredient in Model.Ingredients)

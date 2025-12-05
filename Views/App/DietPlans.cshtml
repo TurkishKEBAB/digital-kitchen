@@ -11,18 +11,23 @@
     <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
 </section>
 
-<div class="chip-row">
-    @foreach (var diet in Model.SpecialDiets)
+<div class="chip-row diet-filter">
+    <button type="button" class="chip filter-chip active" data-filter="all">Tümü</button>
+    @{
+        var diets = new[] { "Vegan", "Vejetaryen", "Glütensiz (Çölyak)", "Ketojenik", "Laktozsuz", "Diyabetik", "Şekersiz", "Düşük Kalorili" };
+    }
+    @foreach (var diet in diets)
     {
-        <span class="chip">@diet.Title</span>
+        var filter = diet.Replace(" ", string.Empty).ToLower();
+        <button type="button" class="chip filter-chip" data-filter="@filter">@diet</button>
     }
 </div>
 
-<div class="card-grid">
+<div class="card-grid filter-area">
     @foreach (var recipe in Model.SpecialDietRecipes)
     {
-        var fragment = recipe.Badge.Replace(" ", string.Empty).ToLower();
-        <article class="recipe-card" id="@fragment">
+        var fragment = new string((recipe.Badge ?? string.Empty).ToLower().Where(char.IsLetterOrDigit).ToArray());
+        <article class="recipe-card" id="@fragment" data-tag="@fragment">
             <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
             <div class="recipe-body">
                 <span class="diet-badge">@recipe.Badge</span>

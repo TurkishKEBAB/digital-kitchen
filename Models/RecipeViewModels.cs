@@ -22,6 +22,12 @@ namespace Kiler.Models
 
 		public IFormFile? Image { get; set; }
 
+		[Required]
+		[StringLength(100)]
+		public string Category { get; set; } = string.Empty;
+
+		public List<string> DietTags { get; set; } = new();
+
 		public List<string> Ingredients { get; set; } = new();
 
 		public List<string> Steps { get; set; } = new();

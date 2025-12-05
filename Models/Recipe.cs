@@ -26,6 +26,13 @@ namespace Kiler.Models
 
 		public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+		[Required]
+		[StringLength(100)]
+		public string Category { get; set; } = string.Empty;
+
+		[StringLength(200)]
+		public string? DietTags { get; set; }
+
 		public int UserId { get; set; }
 
 		public List<Ingredient> Ingredients { get; set; } = new();

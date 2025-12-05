@@ -22,16 +22,19 @@
     </div>
     <div class="chip-row diet-filter">
         <button type="button" class="chip filter-chip active" data-filter="all">Tümü</button>
-        @foreach (var diet in Model.SpecialDiets)
+        @{
+            var diets = new[] { "Vegan", "Vejetaryen", "Glütensiz (Çölyak)", "Ketojenik", "Laktozsuz", "Diyabetik", "Şekersiz", "Düşük Kalorili" };
+        }
+        @foreach (var diet in diets)
         {
-            var filter = diet.Title.Replace(" ", string.Empty).ToLower();
-            <button type="button" class="chip filter-chip" data-filter="@filter">@diet.Title</button>
+            var filter = diet.Replace(" ", string.Empty).ToLower();
+            <button type="button" class="chip filter-chip" data-filter="@filter">@diet</button>
         }
     </div>
     <div class="card-grid filter-area">
         @foreach (var recipe in Model.SpecialDietRecipes)
         {
-            var tag = recipe.Badge.Replace(" ", string.Empty).ToLower();
+            var tag = new string((recipe.Badge ?? string.Empty).ToLower().Where(char.IsLetterOrDigit).ToArray());
             <article class="recipe-card" data-tag="@tag">
                 <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
                 <div class="recipe-body">

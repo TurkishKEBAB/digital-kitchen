@@ -34,6 +34,16 @@
                 <label>Pişirme Süresi (dk)
                     <input asp-for="CookTime" type="number" min="5" placeholder="30" />
                 </label>
+                <label>Kategori
+                    <select asp-for="Category">
+                        <option value="Ana Yemek">Ana Yemek</option>
+                        <option value="Tatlı">Tatlı</option>
+                        <option value="Çorba">Çorba</option>
+                        <option value="Salata">Salata</option>
+                        <option value="Kahvaltı">Kahvaltı</option>
+                        <option value="Atıştırmalık">Atıştırmalık</option>
+                    </select>
+                </label>
             </div>
         </div>
     </div>
@@ -45,7 +55,7 @@
             @foreach (var diet in diets)
             {
                 <label class="tag-checkbox">
-                    <input type="checkbox" /> @diet
+                    <input type="checkbox" name="DietTags" value="@diet" @(Model.DietTags.Contains(diet) ? "checked" : "") /> @diet
                 </label>
             }
         </div>
