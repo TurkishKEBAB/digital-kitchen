@@ -44,16 +44,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const chips = document.querySelectorAll('.diet-filter .filter-chip');
     const dietCards = document.querySelectorAll('.filter-area [data-tag]');
+    const dietSearchInput = document.getElementById('dietSearch');
+    const recipesSearchInput = document.getElementById('recipesSearch');
+    const recipeCards = document.querySelectorAll('.recipes-grid [data-title]');
 
-    const normalize = (text) => (text || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const normalize = (text) => (text || '')
+        .toLocaleLowerCase('tr-TR')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
 
-    const applyFilter = (filter) => {
-        const normalizedFilter = normalize(filter);
+    let currentDietFilter = 'all';
+    let currentDietSearch = '';
+
+    const applyDietVisibility = () => {
         dietCards.forEach(card => {
             if (!(card instanceof HTMLElement)) return;
             const tag = normalize(card.dataset.tag ?? '');
-            const matches = normalizedFilter === 'all' || tag === normalizedFilter;
-            card.hidden = !matches;
+            const title = normalize(card.dataset.title ?? card.querySelector('h3')?.textContent ?? '');
+            const tagMatch = currentDietFilter === 'all' || tag === currentDietFilter;
+            const textMatch = !currentDietSearch || title.includes(currentDietSearch);
+            card.hidden = !(tagMatch && textMatch);
         });
     };
 
@@ -61,7 +72,25 @@ document.addEventListener('DOMContentLoaded', () => {
         chip.addEventListener('click', () => {
             chips.forEach(c => c.classList.remove('active'));
             chip.classList.add('active');
-            applyFilter(chip.dataset.filter ?? 'all');
+            currentDietFilter = normalize(chip.dataset.filter ?? 'all');
+            applyDietVisibility();
         });
     });
+
+    dietSearchInput?.addEventListener('input', () => {
+        currentDietSearch = normalize(dietSearchInput.value);
+        applyDietVisibility();
+    });
+
+    const applyRecipeSearch = () => {
+        if (!recipesSearchInput) return;
+        const term = normalize(recipesSearchInput.value);
+        recipeCards.forEach(card => {
+            if (!(card instanceof HTMLElement)) return;
+            const title = normalize(card.dataset.title ?? card.querySelector('h3')?.textContent ?? '');
+            card.hidden = term ? !title.includes(term) : false;
+        });
+    };
+
+    recipesSearchInput?.addEventListener('input', applyRecipeSearch);
 });

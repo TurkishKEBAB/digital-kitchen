@@ -35,7 +35,7 @@
         @foreach (var recipe in Model.SpecialDietRecipes)
         {
             var tag = new string((recipe.Badge ?? string.Empty).ToLower().Where(char.IsLetterOrDigit).ToArray());
-            <article class="recipe-card" data-tag="@tag">
+            <article class="recipe-card" data-tag="@tag" data-title="@recipe.Title">
                 <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
                 <div class="recipe-body">
                     <div class="diet-card-title">

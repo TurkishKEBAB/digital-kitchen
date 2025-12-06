@@ -15,13 +15,13 @@
     <div>
         <h2>Öne Çıkan Tarifler</h2>
     </div>
-    <input type="text" class="ghost-input" placeholder="Tariflerde ara..." />
+    <input type="text" id="recipesSearch" class="ghost-input" placeholder="Tariflerde ara..." />
 </div>
 
-<div class="card-grid">
+<div class="card-grid recipes-grid">
     @foreach (var recipe in Model.FeaturedRecipes)
     {
-        <article class="recipe-card">
+        <article class="recipe-card" data-title="@recipe.Title">
             <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
             <div class="recipe-body">
                 <h3>@recipe.Title</h3>

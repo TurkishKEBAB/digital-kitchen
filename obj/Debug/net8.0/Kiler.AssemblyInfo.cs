@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Kiler")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0e910bc893e2f658b8f28f8a80e63264e6b3afd9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cbf34fc42297efe6ac5ddbab447cd73b08936d0e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Kiler")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Kiler")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
