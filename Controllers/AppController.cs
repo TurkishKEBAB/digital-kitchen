@@ -12,9 +12,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Kiler.Controllers
 {
     public class AppController : Controller
-    {
-        private readonly KilerContext _context;
-        private readonly IWebHostEnvironment _environment;
+	{
+		private readonly KilerContext _context;
+		private readonly IWebHostEnvironment _environment;
+		private static readonly string[] _allowedImageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
 
         public AppController(KilerContext context, IWebHostEnvironment environment)
         {
@@ -69,6 +70,19 @@ namespace Kiler.Controllers
 			return string.IsNullOrWhiteSpace(fallback) ? $"Kiler Kullanıcısı #{EnsureUserId()}" : fallback;
 		}
 
+		private static bool IsValidImage(IFormFile file)
+		{
+			if (file == null || string.IsNullOrWhiteSpace(file.FileName))
+			{
+				return false;
+			}
+
+			var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+			var contentType = file.ContentType?.ToLowerInvariant() ?? string.Empty;
+
+			return _allowedImageExtensions.Contains(ext) && contentType.StartsWith("image/");
+		}
+
             private static RecipeCard MapToCard(Recipe recipe, string ownerName)
         {
             return new RecipeCard
@@ -76,7 +90,7 @@ namespace Kiler.Controllers
                 Title = recipe.Title,
                 Description = recipe.Description,
                 Duration = $"{recipe.CookTime} dk",
-                Servings = $"{recipe.Servings} ki?i",
+                Servings = $"{recipe.Servings} kişi",
                 ImagePath = recipe.ImagePath,
                 Slug = recipe.Id.ToString(),
                 OwnerName = ownerName
@@ -94,7 +108,7 @@ namespace Kiler.Controllers
                 Title = recipe.Title,
                 Description = recipe.Description,
                 Duration = $"{recipe.CookTime} dk",
-                Servings = $"{recipe.Servings} ki?i",
+                Servings = $"{recipe.Servings} kişi",
                 ImagePath = recipe.ImagePath,
                 Badge = firstTag,
                 Slug = recipe.Id.ToString(),
@@ -161,12 +175,12 @@ namespace Kiler.Controllers
 				.Select(r => MapToCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
 				.ToList();
 
-			if (dietRecipes.Any())
-			{
-				baseModel.SpecialDietRecipes = dietRecipes
-					.Take(3)
-					.Select(r => MapToDietCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
-					.ToList();
+            if (dietRecipes.Any())
+            {
+                baseModel.SpecialDietRecipes = dietRecipes
+                    .Take(3)
+                    .Select(r => MapToDietCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
+                    .ToList();
 
                 var dietPlans = dietRecipes
                     .SelectMany(r => r.DietTags!.Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -184,21 +198,38 @@ namespace Kiler.Controllers
                 baseModel.SpecialDiets = dietPlans;
             }
 
+            var defaultCategories = new[] { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
             var categoryCounts = await queryable
                 .AsNoTracking()
                 .GroupBy(r => r.Category)
-                .Select(g => new CategoryCard
-                {
-					Title = g.Key,
-					RecipeCount = g.Count()
-				})
-				.OrderByDescending(c => c.RecipeCount)
-				.ToListAsync();
+                .Select(g => new { Category = g.Key, Count = g.Count() })
+                .ToListAsync();
 
-			if (categoryCounts.Any())
-			{
-				baseModel.PopularCategories = categoryCounts;
-			}
+            var mergedCategories = defaultCategories
+                .Select(c => new CategoryCard { Title = c, RecipeCount = 0 })
+                .ToList();
+
+            foreach (var c in categoryCounts)
+            {
+                if (string.IsNullOrWhiteSpace(c.Category)) continue;
+
+                var existing = mergedCategories
+                    .FirstOrDefault(x => string.Equals(x.Title, c.Category, StringComparison.OrdinalIgnoreCase));
+
+                if (existing != null)
+                {
+                    existing.RecipeCount = c.Count;
+                }
+                else
+                {
+                    mergedCategories.Add(new CategoryCard { Title = c.Category, RecipeCount = c.Count });
+                }
+            }
+
+            baseModel.PopularCategories = mergedCategories
+                .OrderByDescending(c => c.RecipeCount)
+                .ThenBy(c => c.Title)
+                .ToList();
 
 			return baseModel;
 		}
@@ -284,10 +315,14 @@ namespace Kiler.Controllers
 			});
 		}
 
-        public IActionResult Categories()
-        {
-            return RequireAuth(() => View(HomeContentProvider.Create()));
-        }
+		public async Task<IActionResult> Categories()
+		{
+			return await RequireAuthAsync(async () =>
+			{
+				var model = await BuildHomeModelAsync(_context.Recipes);
+				return View(model);
+			});
+		}
 
         public IActionResult Assistant()
         {
@@ -377,6 +412,11 @@ namespace Kiler.Controllers
 				if (!cleanedSteps.Any())
 				{
 					ModelState.AddModelError(nameof(form.Steps), "En az bir adım ekleyin.");
+				}
+
+				if (form.Image != null && !IsValidImage(form.Image))
+				{
+					ModelState.AddModelError(nameof(form.Image), "Lütfen .jpg, .jpeg, .png, .gif veya .webp uzantılı bir görsel yükleyin.");
 				}
 
 				if (!ModelState.IsValid)
@@ -470,6 +510,11 @@ namespace Kiler.Controllers
 
                 var cleanedIngredients = form.Ingredients.Where(i => !string.IsNullOrWhiteSpace(i)).ToList();
                 var cleanedSteps = form.Steps.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+
+                if (form.Image != null && !IsValidImage(form.Image))
+                {
+                    ModelState.AddModelError(nameof(form.Image), "Lütfen .jpg, .jpeg, .png, .gif veya .webp uzantılı bir görsel yükleyin.");
+                }
 
                 if (!cleanedIngredients.Any())
                     ModelState.AddModelError("Ingredients", "En az bir malzeme ekleyin.");

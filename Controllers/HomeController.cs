@@ -27,7 +27,7 @@ namespace Kiler.Controllers
 				Title = recipe.Title,
 				Description = recipe.Description,
 				Duration = $"{recipe.CookTime} dk",
-				Servings = $"{recipe.Servings} ki?i",
+				Servings = $"{recipe.Servings} kişi",
 				ImagePath = recipe.ImagePath,
 				Slug = recipe.Id.ToString(),
 				OwnerName = ownerName
@@ -41,7 +41,7 @@ namespace Kiler.Controllers
 				return name;
 			}
 
-			return $"Kiler Kullan?c?s? #{userId}";
+			return $"Kiler Kullanıcısı #{userId}";
 		}
 
 		private async Task<Dictionary<int, string>> BuildOwnerLookupAsync(IEnumerable<int> userIds)
@@ -108,7 +108,7 @@ public async Task<IActionResult> Index()
 							Title = r.Title,
 							Description = r.Description,
 							Duration = $"{r.CookTime} dk",
-							Servings = $"{r.Servings} ki?i",
+							Servings = $"{r.Servings} kişi",
 							ImagePath = r.ImagePath,
 							Badge = firstTag,
 							Slug = r.Id.ToString(),
