@@ -15,7 +15,8 @@ namespace Kiler.Controllers
 	{
 		private readonly KilerContext _context;
 		private readonly IWebHostEnvironment _environment;
-		private static readonly string[] _allowedImageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+		private static readonly string[] _allowedImageExtensions = new[] { ".jpg", ".jpeg", ".png" };
+		private static readonly string[] _allowedCategories = new[] { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
 
         public AppController(KilerContext context, IWebHostEnvironment environment)
         {
@@ -80,7 +81,12 @@ namespace Kiler.Controllers
 			var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
 			var contentType = file.ContentType?.ToLowerInvariant() ?? string.Empty;
 
-			return _allowedImageExtensions.Contains(ext) && contentType.StartsWith("image/");
+			if (!_allowedImageExtensions.Contains(ext) || !contentType.StartsWith("image/"))
+			{
+				return false;
+			}
+
+			return file.Length <= 5 * 1024 * 1024;
 		}
 
             private static RecipeCard MapToCard(Recipe recipe, string ownerName)
@@ -391,7 +397,7 @@ namespace Kiler.Controllers
         {
             return await RequireAuthAsync(async () =>
             {
-                if (form.Ingredients.Count == 0)
+				if (form.Ingredients.Count == 0)
 				{
 					form.Ingredients.Add(string.Empty);
 				}
@@ -403,6 +409,9 @@ namespace Kiler.Controllers
 
 				var cleanedIngredients = form.Ingredients.Where(i => !string.IsNullOrWhiteSpace(i)).Select(i => i.Trim()).ToList();
 				var cleanedSteps = form.Steps.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).ToList();
+				form.Title = form.Title?.Trim() ?? string.Empty;
+				form.Description = form.Description?.Trim() ?? string.Empty;
+				form.Category = form.Category?.Trim() ?? string.Empty;
 
 				if (!cleanedIngredients.Any())
 				{
@@ -416,7 +425,22 @@ namespace Kiler.Controllers
 
 				if (form.Image != null && !IsValidImage(form.Image))
 				{
-					ModelState.AddModelError(nameof(form.Image), "Lütfen .jpg, .jpeg, .png, .gif veya .webp uzantılı bir görsel yükleyin.");
+					ModelState.AddModelError(nameof(form.Image), "Lütfen .jpg, .jpeg, .png formatında, en az 300x300 ve 5MB'dan küçük bir görsel yükleyin.");
+				}
+
+				if (!_allowedCategories.Contains(form.Category))
+				{
+					ModelState.AddModelError(nameof(form.Category), "Lütfen geçerli bir kategori seçin.");
+				}
+
+				if (cleanedIngredients.Any(i => i.Length < 2 || i.Length > 200))
+				{
+					ModelState.AddModelError(nameof(form.Ingredients), "Her malzeme 2-200 karakter arasında olmalıdır.");
+				}
+
+				if (cleanedSteps.Any(s => s.Length < 5 || s.Length > 500))
+				{
+					ModelState.AddModelError(nameof(form.Steps), "Her adım 5-500 karakter arasında olmalıdır.");
 				}
 
 				if (!ModelState.IsValid)
@@ -508,12 +532,15 @@ namespace Kiler.Controllers
 
                 if (recipe == null) return RedirectToAction(nameof(Profile));
 
-                var cleanedIngredients = form.Ingredients.Where(i => !string.IsNullOrWhiteSpace(i)).ToList();
-                var cleanedSteps = form.Steps.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+                var cleanedIngredients = form.Ingredients.Where(i => !string.IsNullOrWhiteSpace(i)).Select(i => i.Trim()).ToList();
+                var cleanedSteps = form.Steps.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).ToList();
+                form.Title = form.Title?.Trim() ?? string.Empty;
+                form.Description = form.Description?.Trim() ?? string.Empty;
+                form.Category = form.Category?.Trim() ?? string.Empty;
 
                 if (form.Image != null && !IsValidImage(form.Image))
                 {
-                    ModelState.AddModelError(nameof(form.Image), "Lütfen .jpg, .jpeg, .png, .gif veya .webp uzantılı bir görsel yükleyin.");
+                    ModelState.AddModelError(nameof(form.Image), "Lütfen .jpg, .jpeg, .png formatında, en az 300x300 ve 5MB'dan küçük bir görsel yükleyin.");
                 }
 
                 if (!cleanedIngredients.Any())
@@ -521,6 +548,15 @@ namespace Kiler.Controllers
 
                 if (!cleanedSteps.Any())
                     ModelState.AddModelError("Steps", "En az bir adım ekleyin.");
+
+                if (cleanedIngredients.Any(i => i.Length < 2 || i.Length > 200))
+                    ModelState.AddModelError("Ingredients", "Her malzeme 2-200 karakter arasında olmalıdır.");
+
+                if (cleanedSteps.Any(s => s.Length < 5 || s.Length > 500))
+                    ModelState.AddModelError("Steps", "Her adım 5-500 karakter arasında olmalıdır.");
+
+                if (!_allowedCategories.Contains(form.Category))
+                    ModelState.AddModelError(nameof(form.Category), "Lütfen geçerli bir kategori seçin.");
 
                 if (!ModelState.IsValid)
                 {

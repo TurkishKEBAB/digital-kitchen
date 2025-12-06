@@ -14,26 +14,31 @@
     <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
 </section>
 
-<form class="recipe-builder" asp-action="Edit" asp-controller="App" asp-route-id="@recipeId" method="post" enctype="multipart/form-data">
+<form class="recipe-builder" asp-action="Edit" asp-controller="App" asp-route-id="@recipeId" method="post" enctype="multipart/form-data" novalidate>
     @Html.AntiForgeryToken()
     <div class="builder-card">
         <h2>Temel Bilgiler</h2>
         <div class="builder-grid">
             <label>Tarif Başlığı
-                <input asp-for="Title" type="text" placeholder="Örn. Baharatlı Kinoa Salatası" />
+                <input asp-for="Title" type="text" maxlength="100" placeholder="Örn. Baharatlı Kinoa Salatası" />
+                <span class="field-validation" asp-validation-for="Title"></span>
             </label>
             <label>Açıklama
-                <textarea asp-for="Description" rows="3" placeholder="Tarifini kısaca anlat..."></textarea>
+                <textarea asp-for="Description" rows="3" maxlength="1000" placeholder="Tarifini kısaca anlat..."></textarea>
+                <span class="field-validation" asp-validation-for="Description"></span>
             </label>
             <label>Tarif Fotoğrafı
                 <input asp-for="Image" type="file" />
+                <span class="field-validation" asp-validation-for="Image"></span>
             </label>
             <div class="inline-inputs">
                 <label>Kişi Sayısı
-                    <input asp-for="Servings" type="number" min="1" placeholder="4 kişi" />
+                    <input asp-for="Servings" type="number" min="1" max="50" placeholder="4 kişi" oninvalid="this.setCustomValidity('Kişi sayısı 1 ile 50 arasında olmalıdır.')" oninput="this.setCustomValidity(''); this.value = this.value.slice(0, 4);" />
+                    <span class="field-validation" asp-validation-for="Servings"></span>
                 </label>
                 <label>Pişirme Süresi (dk)
-                    <input asp-for="CookTime" type="number" min="5" placeholder="30" />
+                    <input asp-for="CookTime" type="number" min="1" max="1440" placeholder="30" oninvalid="this.setCustomValidity('Pişirme süresi 1 ile 1440 dakika arasında olmalıdır.')" oninput="this.setCustomValidity(''); this.value = this.value.slice(0, 4);" />
+                    <span class="field-validation" asp-validation-for="CookTime"></span>
                 </label>
                 <label>Kategori
                     <select asp-for="Category">
@@ -44,6 +49,7 @@
                         <option value="Kahvaltı">Kahvaltı</option>
                         <option value="Atıştırmalık">Atıştırmalık</option>
                     </select>
+                    <span class="field-validation" asp-validation-for="Category"></span>
                 </label>
             </div>
         </div>
@@ -64,6 +70,7 @@
 
     <div class="builder-card">
         <h2>Malzemeler</h2>
+        @Html.ValidationMessage("Ingredients", null, new { @class = "field-validation" })
         <div class="dynamic-list" id="ingredients-list">
             @{
                 var ingredientIndex = 0;
@@ -79,6 +86,7 @@
 
     <div class="builder-card">
         <h2>Yapılış Adımları</h2>
+        @Html.ValidationMessage("Steps", null, new { @class = "field-validation" })
         <div class="dynamic-list" id="steps-list">
             @{
                 var stepIndex = 0;
@@ -92,11 +100,24 @@
         </div>
     </div>
 
-    <button class="primary-button form-button" type="submit">Güncellemeyi Kaydet</button>
+    <button class="primary-button form-button" type="submit" formnovalidate="formnovalidate">Güncellemeyi Kaydet</button>
 </form>
 
 @section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
     <script>
+        window.addEventListener('load', () => {
+            if (window.jQuery && window.jQuery.validator) {
+                jQuery.extend(jQuery.validator.messages, {
+                    required: "Bu alan zorunludur.",
+                    number: "Lütfen geçerli bir sayı girin.",
+                    range: "Değer izin verilen aralıkta olmalıdır.",
+                    minlength: jQuery.validator.format("Lütfen en az {0} karakter girin."),
+                    maxlength: jQuery.validator.format("Lütfen en fazla {0} karakter girin.")
+                });
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', () => {
             const ingList = document.getElementById('ingredients-list');
             const stepList = document.getElementById('steps-list');

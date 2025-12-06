@@ -7,23 +7,26 @@ namespace Kiler.Models
 {
 	public class RecipeFormModel
 	{
-		[Required]
-		[StringLength(200)]
+		[Required(ErrorMessage = "Tarif başlığı zorunludur.")]
+		[StringLength(100, MinimumLength = 3, ErrorMessage = "Başlık 3-100 karakter arasında olmalıdır.")]
 		public string Title { get; set; } = string.Empty;
 
-		[Required]
+		[Required(ErrorMessage = "Açıklama zorunludur.")]
+		[StringLength(1000, MinimumLength = 10, ErrorMessage = "Açıklama 10-1000 karakter arasında olmalıdır.")]
 		public string Description { get; set; } = string.Empty;
 
-		[Range(1, int.MaxValue)]
+		[Required(ErrorMessage = "Pişirme süresi zorunludur.")]
+		[Range(1, 1440, ErrorMessage = "Pişirme süresi 1 ile 1440 dakika arasında olmalıdır.")]
 		public int CookTime { get; set; }
 
-		[Range(1, int.MaxValue)]
+		[Required(ErrorMessage = "Kişi sayısı zorunludur.")]
+		[Range(1, 50, ErrorMessage = "Kişi sayısı 1 ile 50 arasında olmalıdır.")]
 		public int Servings { get; set; }
 
 		public IFormFile? Image { get; set; }
 
-		[Required]
-		[StringLength(100)]
+		[Required(ErrorMessage = "Kategori seçimi zorunludur.")]
+		[StringLength(100, ErrorMessage = "Kategori değeri geçersiz.")]
 		public string Category { get; set; } = string.Empty;
 
 		public List<string> DietTags { get; set; } = new();
