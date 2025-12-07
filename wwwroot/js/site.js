@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const chips = document.querySelectorAll('.diet-filter .filter-chip');
-    const dietCards = document.querySelectorAll('.filter-area [data-tag]');
+    const dietCards = document.querySelectorAll('.filter-area [data-tags], .filter-area [data-tag]');
     const dietSearchInput = document.getElementById('dietSearch');
     const recipesSearchInput = document.getElementById('recipesSearch');
     const recipeCards = document.querySelectorAll('.recipes-grid [data-title]');
@@ -57,12 +57,20 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentDietFilter = 'all';
     let currentDietSearch = '';
 
+    const getDietTags = (card) => {
+        const raw = card.dataset.tags ?? card.dataset.tag ?? '';
+        return raw
+            .split(',')
+            .map(tag => normalize(tag))
+            .filter(Boolean);
+    };
+
     const applyDietVisibility = () => {
         dietCards.forEach(card => {
             if (!(card instanceof HTMLElement)) return;
-            const tag = normalize(card.dataset.tag ?? '');
+            const tags = getDietTags(card);
             const title = normalize(card.dataset.title ?? card.querySelector('h3')?.textContent ?? '');
-            const tagMatch = currentDietFilter === 'all' || tag === currentDietFilter;
+            const tagMatch = currentDietFilter === 'all' || tags.includes(currentDietFilter);
             const textMatch = !currentDietSearch || title.includes(currentDietSearch);
             card.hidden = !(tagMatch && textMatch);
         });

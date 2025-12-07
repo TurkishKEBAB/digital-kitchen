@@ -34,12 +34,15 @@
     <div class="card-grid filter-area">
         @foreach (var recipe in Model.SpecialDietRecipes)
         {
-            var tag = new string((recipe.Badge ?? string.Empty).ToLower().Where(char.IsLetterOrDigit).ToArray());
-            <article class="recipe-card" data-tag="@tag" data-title="@recipe.Title">
+            var tags = (recipe.DietTags ?? new List<string>()).Where(t => !string.IsNullOrWhiteSpace(t)).ToList();
+            var tag = new string((recipe.Badge ?? tags.FirstOrDefault() ?? string.Empty).ToLower().Where(char.IsLetterOrDigit).ToArray());
+            var tagData = string.Join(",", tags);
+            var badgeText = string.IsNullOrWhiteSpace(recipe.Badge) ? tags.FirstOrDefault() ?? string.Empty : recipe.Badge;
+            <article class="recipe-card" data-tag="@tag" data-tags="@tagData" data-title="@recipe.Title">
                 <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
                 <div class="recipe-body">
                     <div class="diet-card-title">
-                        <span class="diet-badge">@recipe.Badge</span>
+                        <span class="diet-badge">@badgeText</span>
                     </div>
                     <h3>@recipe.Title</h3>
                     <p>@recipe.Description</p>

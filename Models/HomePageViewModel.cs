@@ -13,6 +13,7 @@ namespace Kiler.Models
 		public string Badge { get; set; } = string.Empty;
 		public string Slug { get; set; } = string.Empty;
 		public string OwnerName { get; set; } = string.Empty;
+		public List<string> DietTags { get; set; } = new();
 	}
 
 	public class CategoryCard

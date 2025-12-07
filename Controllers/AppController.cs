@@ -89,8 +89,23 @@ namespace Kiler.Controllers
 			return file.Length <= 5 * 1024 * 1024;
 		}
 
-            private static RecipeCard MapToCard(Recipe recipe, string ownerName)
-        {
+		private static List<string> ExtractDietTags(string? rawTags)
+		{
+			if (string.IsNullOrWhiteSpace(rawTags))
+			{
+				return new List<string>();
+			}
+
+			return rawTags
+				.Split(',', StringSplitOptions.RemoveEmptyEntries)
+				.Select(t => t.Trim())
+				.Where(t => !string.IsNullOrWhiteSpace(t))
+				.ToList();
+		}
+
+		private static RecipeCard MapToCard(Recipe recipe, string ownerName)
+		{
+			var tags = ExtractDietTags(recipe.DietTags);
             return new RecipeCard
             {
                 Title = recipe.Title,
@@ -99,15 +114,15 @@ namespace Kiler.Controllers
                 Servings = $"{recipe.Servings} kişi",
                 ImagePath = recipe.ImagePath,
                 Slug = recipe.Id.ToString(),
-                OwnerName = ownerName
+                OwnerName = ownerName,
+				DietTags = tags
             };
-        }
+		}
 
-    private static RecipeCard MapToDietCard(Recipe recipe, string ownerName)
-        {
-            var firstTag = string.IsNullOrWhiteSpace(recipe.DietTags)
-                ? string.Empty
-                : recipe.DietTags.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).FirstOrDefault() ?? string.Empty;
+		private static RecipeCard MapToDietCard(Recipe recipe, string ownerName)
+		{
+			var tags = ExtractDietTags(recipe.DietTags);
+			var firstTag = tags.FirstOrDefault() ?? string.Empty;
 
             return new RecipeCard
             {
@@ -118,9 +133,10 @@ namespace Kiler.Controllers
                 ImagePath = recipe.ImagePath,
                 Badge = firstTag,
                 Slug = recipe.Id.ToString(),
-                OwnerName = ownerName
+                OwnerName = ownerName,
+				DietTags = tags
             };
-        }
+		}
 
         private static string ResolveOwnerName(IReadOnlyDictionary<int, string> lookup, int userId)
         {

@@ -146,6 +146,28 @@ a {
     background: var(--kiler-green-dark);
 }
 
+.danger-button {
+    background: #f43f5e;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.55rem 1.4rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.danger-button:hover,
+.danger-button:focus {
+    background: #dc2626;
+    box-shadow: 0 8px 20px rgba(244, 63, 94, 0.3);
+}
+
+.danger-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 .body-container {
     flex: 1;
     padding-top: 2.5rem;
@@ -407,6 +429,30 @@ a {
     gap: 1rem;
     font-weight: 600;
     color: var(--kiler-dark);
+}
+
+.recipe-actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.recipe-actions .action-row {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.recipe-actions .action-row > * {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.55rem 1.2rem;
+}
+
+.recipe-actions .danger-button {
+    width: 100%;
+    justify-content: center;
 }
 
 .ghost-button {
@@ -678,16 +724,24 @@ select.input-validation-error {
 
 .detail-meta {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.7rem;
     margin-top: 1rem;
+    align-items: center;
 }
 
 .meta-pill {
     border-radius: 999px;
     background: #e6f6ef;
     color: var(--kiler-green);
-    padding: 0.4rem 1rem;
+    padding: 0.45rem 1.2rem;
     font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    text-align: center;
+    line-height: 1.2;
 }
 
 .detail-layout {

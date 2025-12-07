@@ -37,9 +37,10 @@
                     </div>
 
                     <div class="recipe-actions">
-                        <a class="primary-button" asp-action="RecipeDetail" asp-route-id="@recipe.Slug">Görüntüle</a>
-                        <a class="ghost-button" asp-action="Edit" asp-route-id="@recipe.Slug">Düzenle</a>
-
+                        <div class="action-row">
+                            <a class="primary-button" asp-action="RecipeDetail" asp-route-id="@recipe.Slug">Görüntüle</a>
+                            <a class="ghost-button" asp-action="Edit" asp-route-id="@recipe.Slug">Düzenle</a>
+                        </div>
                         <form asp-action="Delete" asp-route-id="@recipe.Slug" method="post" style="display:inline;">
                             @Html.AntiForgeryToken()
                             <button class="danger-button" type="submit" onclick="return confirm('Tarifi silmek istiyor musun?');">
