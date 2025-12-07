@@ -170,7 +170,7 @@ namespace Kiler.Controllers
                 });
         }
 
-        private async Task<HomePageViewModel> BuildHomeModelAsync(IQueryable<Recipe> queryable, int? take = null)
+        private async Task<HomePageViewModel> BuildHomeModelAsync(IQueryable<Recipe> queryable, int? take = null, bool useGlobalCategories = false)
         {
             var baseModel = HomeContentProvider.Create();
             IQueryable<Recipe> recipes = queryable
@@ -200,7 +200,6 @@ namespace Kiler.Controllers
             if (dietRecipes.Any())
             {
                 baseModel.SpecialDietRecipes = dietRecipes
-                    .Take(3)
                     .Select(r => MapToDietCard(r, ResolveOwnerName(ownerLookup, r.UserId)))
                     .ToList();
 
@@ -220,6 +219,14 @@ namespace Kiler.Controllers
                 baseModel.SpecialDiets = dietPlans;
             }
 
+            var categorySource = useGlobalCategories ? _context.Recipes : queryable;
+            baseModel.PopularCategories = await BuildCategoryCardsAsync(categorySource);
+
+            return baseModel;
+        }
+
+        private async Task<List<CategoryCard>> BuildCategoryCardsAsync(IQueryable<Recipe> queryable)
+        {
             var defaultCategories = new[] { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
             var categoryCounts = await queryable
                 .AsNoTracking()
@@ -248,19 +255,17 @@ namespace Kiler.Controllers
                 }
             }
 
-            baseModel.PopularCategories = mergedCategories
+            return mergedCategories
                 .OrderByDescending(c => c.RecipeCount)
                 .ThenBy(c => c.Title)
                 .ToList();
-
-			return baseModel;
-		}
+        }
 
         public async Task<IActionResult> Dashboard()
         {
             return await RequireAuthAsync(async () =>
             {
-                var model = await BuildHomeModelAsync(_context.Recipes, 3);
+                var model = await BuildHomeModelAsync(_context.Recipes);
                 return View(model);
             });
         }
@@ -275,7 +280,8 @@ namespace Kiler.Controllers
 					query = query.Where(r => r.Category == category);
 				}
 
-				var model = await BuildHomeModelAsync(query);
+				var useGlobalCategories = !string.IsNullOrWhiteSpace(category);
+				var model = await BuildHomeModelAsync(query, null, useGlobalCategories);
 				ViewBag.SelectedCategory = category ?? string.Empty;
 				return View(model);
             });
@@ -341,7 +347,7 @@ namespace Kiler.Controllers
 		{
 			return await RequireAuthAsync(async () =>
 			{
-				var model = await BuildHomeModelAsync(_context.Recipes);
+				var model = await BuildHomeModelAsync(_context.Recipes, null, true);
 				return View(model);
 			});
 		}

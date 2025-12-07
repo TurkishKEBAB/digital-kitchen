@@ -101,4 +101,19 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     recipesSearchInput?.addEventListener('input', applyRecipeSearch);
+
+    const carouselButtons = document.querySelectorAll('.carousel-button');
+    carouselButtons.forEach(button => {
+        const targetId = button.getAttribute('data-target');
+        const track = targetId ? document.getElementById(targetId) : null;
+        if (!track) {
+            return;
+        }
+
+        const direction = button.classList.contains('next') ? 1 : -1;
+        button.addEventListener('click', () => {
+            const amount = track.clientWidth * 0.9 * direction;
+            track.scrollBy({ left: amount, behavior: 'smooth' });
+        });
+    });
 });

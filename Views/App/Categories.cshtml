@@ -8,17 +8,18 @@
         <h1>Popüler Kategoriler</h1>
         <p>Ana yemeklerden atıştırmalıklara kadar tüm gruplara göz at.</p>
     </div>
-    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+    <a class="ghost-button" href="@Url.Action("Dashboard", "App")">Panele Dön</a>
 </section>
 
 <div class="category-grid">
     @foreach (var category in Model.PopularCategories)
     {
         var fragment = category.Title.Replace(" ", string.Empty).ToLower();
+        var categoryUrl = Url.Action("Recipes", "App", new { category = category.Title });
         <article class="category-card" id="@fragment">
             <p class="category-title">@category.Title</p>
             <p class="category-count">@category.RecipeCount tarif</p>
-            <a class="primary-button" asp-action="Recipes" asp-route-category="@category.Title">Tariflere Git</a>
+            <a class="primary-button" href="@categoryUrl">Tariflere Git</a>
         </article>
     }
 </div>
