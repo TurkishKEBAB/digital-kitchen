@@ -8,20 +8,21 @@
     <div class="panel-title">
         <h2>Approved Recipes</h2>
         <div class="panel-filters">
-            <input type="text" class="ghost-input" placeholder="Search recipes..." />
-            <select class="ghost-input">
-                <option>Status</option>
-                <option>Published</option>
-                <option>Draft</option>
+            <input id="approved-search" type="text" class="ghost-input" placeholder="Tarif veya yazar ara..." />
+            <select id="approved-status" class="ghost-input">
+                <option value="">Durum</option>
+                <option value="Approved">Approved</option>
+                <option value="Pending">Pending</option>
+                <option value="Rejected">Rejected</option>
             </select>
-            <select class="ghost-input">
-                <option>Category</option>
-                <option>Ana Yemek</option>
-                <option>Tatlı</option>
+            <select id="approved-category" class="ghost-input">
+                <option value="">Kategori</option>
+                @foreach (var cat in Model.Recipes.Select(r => r.Category).Distinct())
+                {
+                    <option value="@cat">@cat</option>
+                }
             </select>
-            <input type="text" class="ghost-input" placeholder="Author" />
-            <input type="text" class="ghost-input" placeholder="Approved Date" />
-            <button class="ghost-button">Clear Filters</button>
+            <button class="ghost-button" type="button" id="approved-clear">Clear Filters</button>
         </div>
     </div>
     <table class="admin-table">
@@ -41,7 +42,7 @@
             @foreach (var recipe in Model.Recipes)
             {
                 if (recipe.Status != "Approved") { continue; }
-                <tr>
+                <tr data-title="@recipe.Title" data-author="@recipe.Author" data-category="@recipe.Category" data-status="@recipe.Status">
                     <td><input type="checkbox" /></td>
                     <td><img src="@recipe.ImagePath" class="table-thumb" alt="@recipe.Title" /></td>
                     <td class="link-cell">@recipe.Title</td>
@@ -50,24 +51,60 @@
                     <td>@recipe.SubmittedAt</td>
                     <td>@recipe.LastUpdated</td>
                     <td class="actions">
-                        <button class="btn-icon">✏️</button>
-                        <button class="btn-icon">🗑</button>
+                        <a class="btn-icon" asp-controller="App" asp-action="Edit" asp-route-id="@recipe.Id" title="Düzenle">✏️</a>
+                        <form asp-controller="Admin" asp-action="Delete" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <button type="submit" class="btn-icon" title="Sil">🗑</button>
+                        </form>
                     </td>
                 </tr>
             }
         </tbody>
     </table>
     <div class="table-footer">
-        <div>
-            <span>4 items selected</span>
-            <select class="ghost-input">
-                <option>Bulk Actions</option>
-                <option>Unpublish</option>
-            </select>
-            <button class="ghost-button">Apply</button>
-        </div>
         <div class="pagination">
-            <span>Showing 1 to 5 of 57 entries</span>
+            <span>Showing @Model.Recipes.Count(r => r.Status == "Approved") entries</span>
         </div>
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-title]'));
+            const searchBox = document.getElementById('approved-search');
+            const statusSelect = document.getElementById('approved-status');
+            const categorySelect = document.getElementById('approved-category');
+            const clearBtn = document.getElementById('approved-clear');
+
+            const normalize = (t) => (t || '').toLowerCase();
+
+            const apply = () => {
+                const q = normalize(searchBox?.value);
+                const stat = statusSelect?.value || '';
+                const cat = categorySelect?.value || '';
+                rows.forEach(row => {
+                    const title = normalize(row.dataset.title);
+                    const author = normalize(row.dataset.author);
+                    const status = row.dataset.status || '';
+                    const category = row.dataset.category || '';
+                    const matchText = !q || title.includes(q) || author.includes(q);
+                    const matchStatus = !stat || status === stat;
+                    const matchCat = !cat || category === cat;
+                    row.style.display = matchText && matchStatus && matchCat ? '' : 'none';
+                });
+            };
+
+            searchBox?.addEventListener('input', apply);
+            statusSelect?.addEventListener('change', apply);
+            categorySelect?.addEventListener('change', apply);
+            clearBtn?.addEventListener('click', () => {
+                if (searchBox) searchBox.value = '';
+                if (statusSelect) statusSelect.value = '';
+                if (categorySelect) categorySelect.value = '';
+                apply();
+            });
+        })();
+    </script>
+}

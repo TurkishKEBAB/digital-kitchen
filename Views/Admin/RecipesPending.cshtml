@@ -8,15 +8,13 @@
     <div class="panel-title">
         <h2>Pending Recipes</h2>
         <div class="panel-filters">
-            <input type="text" class="ghost-input" placeholder="Search by recipe name, author..." />
-            <select class="ghost-input">
-                <option>All Categories</option>
-                <option>Ana Yemek</option>
-                <option>Tatlı</option>
-            </select>
-            <select class="ghost-input">
-                <option>Newest First</option>
-                <option>Oldest First</option>
+            <input id="pending-search" type="text" class="ghost-input" placeholder="Tarif adı veya yazar ara..." />
+            <select id="pending-category" class="ghost-input">
+                <option value="">Tüm Kategoriler</option>
+                @foreach (var cat in Model.Recipes.Select(r => r.Category).Distinct())
+                {
+                    <option value="@cat">@cat</option>
+                }
             </select>
         </div>
     </div>
@@ -36,7 +34,7 @@
             @foreach (var recipe in Model.Recipes)
             {
                 if (recipe.Status != "Pending") { continue; }
-                <tr>
+                <tr data-title="@recipe.Title" data-author="@recipe.Author" data-category="@recipe.Category">
                     <td><input type="checkbox" /></td>
                     <td><img src="@recipe.ImagePath" class="table-thumb" alt="@recipe.Title" /></td>
                     <td class="link-cell">@recipe.Title</td>
@@ -44,9 +42,17 @@
                     <td>@recipe.Category</td>
                     <td>@recipe.SubmittedAt</td>
                     <td class="actions">
-                        <button class="btn-approve">Approve</button>
-                        <button class="btn-reject">Reject</button>
-                        <button class="btn-icon">👁</button>
+                        <form asp-action="Approve" asp-controller="Admin" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <button type="submit" class="btn-approve">Approve</button>
+                        </form>
+                        <form asp-action="Reject" asp-controller="Admin" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <input type="hidden" name="reason" value="Reddedildi" />
+                            <button type="submit" class="btn-reject">Reject</button>
+                        </form>
                     </td>
                 </tr>
             }
@@ -71,3 +77,31 @@
         </div>
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-title]'));
+            const searchBox = document.getElementById('pending-search');
+            const categorySelect = document.getElementById('pending-category');
+
+            const normalize = (t) => (t || '').toLowerCase();
+
+            const apply = () => {
+                const q = normalize(searchBox?.value);
+                const cat = categorySelect?.value || '';
+                rows.forEach(row => {
+                    const title = normalize(row.dataset.title);
+                    const author = normalize(row.dataset.author);
+                    const category = row.dataset.category || '';
+                    const matchText = !q || title.includes(q) || author.includes(q);
+                    const matchCat = !cat || category === cat;
+                    row.style.display = matchText && matchCat ? '' : 'none';
+                });
+            };
+
+            searchBox?.addEventListener('input', apply);
+            categorySelect?.addEventListener('change', apply);
+        })();
+    </script>
+}

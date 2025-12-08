@@ -8,11 +8,11 @@
     <div class="panel-title">
         <h2>Kategori Yönetimi</h2>
         <div class="panel-filters">
-            <input type="text" class="ghost-input" placeholder="Kategorilerde ara..." />
-            <select class="ghost-input">
-                <option>Durum</option>
-                <option>Aktif</option>
-                <option>Pasif</option>
+            <input id="category-search" type="text" class="ghost-input" placeholder="Kategorilerde ara..." />
+            <select id="category-status" class="ghost-input">
+                <option value="">Durum</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Pasif">Pasif</option>
             </select>
             <button class="primary-button">+ Yeni Kategori Ekle</button>
         </div>
@@ -31,7 +31,7 @@
         <tbody>
             @foreach (var category in Model.Categories)
             {
-                <tr>
+                <tr data-name="@category.Name" data-desc="@category.Description" data-status="@category.Status">
                     <td><input type="checkbox" /></td>
                     <td>@category.Name</td>
                     <td>@category.Description</td>
@@ -46,3 +46,28 @@
         </tbody>
     </table>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-name]'));
+            const searchBox = document.getElementById('category-search');
+            const statusSelect = document.getElementById('category-status');
+            const normalize = (t) => (t || '').toLowerCase();
+            const apply = () => {
+                const q = normalize(searchBox?.value);
+                const status = statusSelect?.value || '';
+                rows.forEach(row => {
+                    const name = normalize(row.dataset.name);
+                    const desc = normalize(row.dataset.desc);
+                    const s = row.dataset.status || '';
+                    const matchText = !q || name.includes(q) || desc.includes(q);
+                    const matchStatus = !status || s === status;
+                    row.style.display = matchText && matchStatus ? '' : 'none';
+                });
+            };
+            searchBox?.addEventListener('input', apply);
+            statusSelect?.addEventListener('change', apply);
+        })();
+    </script>
+}

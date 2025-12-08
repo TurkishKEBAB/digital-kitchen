@@ -40,5 +40,11 @@ namespace Kiler.Models
 		public List<RecipeStep> Steps { get; set; } = new();
 
 		public List<RecipeComment> Comments { get; set; } = new();
+
+		[StringLength(50)]
+		public string AdminStatus { get; set; } = "Pending";
+
+		[StringLength(500)]
+		public string? AdminRejectionReason { get; set; }
 	}
 }

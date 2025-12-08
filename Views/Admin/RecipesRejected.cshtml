@@ -8,14 +8,15 @@
     <div class="panel-title">
         <h2>Rejected Recipes</h2>
         <div class="panel-filters">
-            <input type="text" class="ghost-input" placeholder="Search recipes..." />
-            <select class="ghost-input">
-                <option>All Reasons</option>
-                <option>Low Quality</option>
-                <option>Incomplete</option>
+            <input id="rejected-search" type="text" class="ghost-input" placeholder="Tarif veya yazar ara..." />
+            <select id="rejected-reason" class="ghost-input">
+                <option value="">Tüm Nedenler</option>
+                @foreach (var reason in Model.Recipes.Where(r => r.Status == "Rejected").Select(r => r.Reason).Distinct())
+                {
+                    <option value="@reason">@reason</option>
+                }
             </select>
-            <input type="text" class="ghost-input" placeholder="Rejected Date" />
-            <button class="ghost-button">Clear Filters</button>
+            <button class="ghost-button" type="button" id="rejected-clear">Clear Filters</button>
         </div>
     </div>
     <table class="admin-table">
@@ -33,18 +34,55 @@
             @foreach (var recipe in Model.Recipes)
             {
                 if (recipe.Status != "Rejected") { continue; }
-                <tr>
+                <tr data-title="@recipe.Title" data-author="@recipe.Author" data-reason="@recipe.Reason">
                     <td class="link-cell">@recipe.Title</td>
                     <td class="link-cell">@recipe.Author</td>
                     <td>@recipe.Reason</td>
                     <td>@recipe.SubmittedAt</td>
                     <td>Admin_User1</td>
                     <td class="actions">
-                        <button class="ghost-button">View Details</button>
-                        <button class="btn-reject">Delete</button>
+                        <form asp-controller="Admin" asp-action="Delete" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <button type="submit" class="btn-reject">Delete</button>
+                        </form>
                     </td>
                 </tr>
             }
         </tbody>
     </table>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-title]'));
+            const searchBox = document.getElementById('rejected-search');
+            const reasonSelect = document.getElementById('rejected-reason');
+            const clearBtn = document.getElementById('rejected-clear');
+
+            const normalize = (t) => (t || '').toLowerCase();
+
+            const apply = () => {
+                const q = normalize(searchBox?.value);
+                const reason = reasonSelect?.value || '';
+                rows.forEach(row => {
+                    const title = normalize(row.dataset.title);
+                    const author = normalize(row.dataset.author);
+                    const r = row.dataset.reason || '';
+                    const matchText = !q || title.includes(q) || author.includes(q);
+                    const matchReason = !reason || r === reason;
+                    row.style.display = matchText && matchReason ? '' : 'none';
+                });
+            };
+
+            searchBox?.addEventListener('input', apply);
+            reasonSelect?.addEventListener('change', apply);
+            clearBtn?.addEventListener('click', () => {
+                if (searchBox) searchBox.value = '';
+                if (reasonSelect) reasonSelect.value = '';
+                apply();
+            });
+        })();
+    </script>
+}

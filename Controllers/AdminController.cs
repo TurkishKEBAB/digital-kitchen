@@ -1,79 +1,199 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Kiler.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kiler.Controllers
 {
 	public class AdminController : Controller
 	{
-		private AdminDashboardViewModel BuildModel(string menu)
+		private readonly KilerContext _context;
+		private const string PlaceholderImage = "/images/recipes/placeholder.png";
+
+		public AdminController(KilerContext context)
 		{
+			_context = context;
+		}
+
+		private async Task<AdminDashboardViewModel> BuildModelAsync(string menu)
+		{
+			var recipes = await _context.Recipes
+				.AsNoTracking()
+				.OrderByDescending(r => r.CreatedAt)
+				.ToListAsync();
+
+			var users = await _context.Users.AsNoTracking().ToListAsync();
+			var userLookup = users.ToDictionary(
+				u => u.Id,
+				u => $"{u.FirstName} {u.LastName}".Trim());
+
+			var categories = await _context.Categories.AsNoTracking().ToListAsync();
+			if (!categories.Any())
+			{
+				var distinctCats = recipes.Select(r => r.Category).Distinct().ToList();
+				categories = distinctCats.Select((c, i) => new Category { Id = i + 1, Name = c }).ToList();
+			}
+
+			var adminRecipes = recipes.Select(r => new AdminRecipe
+			{
+				Id = r.Id,
+				Title = r.Title,
+				Author = userLookup.TryGetValue(r.UserId, out var name) && !string.IsNullOrWhiteSpace(name)
+					? name
+					: $"Kullanıcı #{r.UserId}",
+				Category = r.Category,
+				Status = string.IsNullOrWhiteSpace(r.AdminStatus) ? "Pending" : r.AdminStatus,
+				SubmittedAt = r.CreatedAt.ToString("yyyy-MM-dd HH:mm"),
+				LastUpdated = r.CreatedAt.ToString("yyyy-MM-dd HH:mm"),
+				ImagePath = string.IsNullOrWhiteSpace(r.ImagePath) ? PlaceholderImage : r.ImagePath,
+				Reason = r.AdminRejectionReason ?? string.Empty
+			}).ToList();
+
+			var adminUsers = users.Select(u => new AdminUser
+			{
+				Id = u.Id.ToString(),
+				Name = $"{u.FirstName} {u.LastName}".Trim(),
+				Email = u.Email,
+				Role = "Kullanıcı",
+				Status = "Active",
+				LastLogin = u.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+			}).ToList();
+
+			var adminCategories = categories.Select(c => new AdminCategory
+			{
+				Name = c.Name,
+				Description = string.Empty,
+				Status = "Aktif",
+				CreatedAt = DateTime.UtcNow.ToString("dd.MM.yyyy")
+			}).ToList();
+
 			return new AdminDashboardViewModel
 			{
 				ActiveMenu = menu,
-				Recipes = new List<AdminRecipe>
-				{
-					new AdminRecipe { Title = "Spicy Chicken Curry", Author = "Chef Anna", Category = "Ana Yemek", Status = "Pending", SubmittedAt = "2023-10-26 14:30", LastUpdated = "2023-10-26 14:30", ImagePath = "/images/recipes/tavuksote.png", Reason = "Eksik bilgi" },
-					new AdminRecipe { Title = "Vegan Lentil Soup", Author = "Healthy Eats", Category = "Çorba", Status = "Approved", SubmittedAt = "2023-10-25 10:15", LastUpdated = "2023-11-01 08:10", ImagePath = "/images/recipes/merco.jpg", Reason = "Görsel kalitesi" },
-					new AdminRecipe { Title = "Chocolate Lava Cake", Author = "Sweet Tooth", Category = "Tatlı", Status = "Rejected", SubmittedAt = "2023-10-24 18:00", LastUpdated = "2023-10-24 18:00", ImagePath = "/images/recipes/mücver.png", Reason = "İçerik kopya" },
-					new AdminRecipe { Title = "Domatesli Makarna", Author = "Pasta Lover", Category = "Makarnalar", Status = "Approved", SubmittedAt = "2023-10-22 16:45", LastUpdated = "2023-11-02 09:00", ImagePath = "/images/recipes/makarna.png", Reason = "Uygunsuz içerik" }
-				},
-				Users = new List<AdminUser>
-				{
-					new AdminUser { Id = "#001", Name = "John Doe", Email = "john@example.com", Role = "Admin", Status = "Active", LastLogin = "2023-10-26 10:30" },
-					new AdminUser { Id = "#002", Name = "Jane Smith", Email = "jane@example.com", Role = "Editor", Status = "Active", LastLogin = "2023-10-25 04:15" },
-					new AdminUser { Id = "#003", Name = "Peter Jones", Email = "peter@example.com", Role = "Viewer", Status = "Inactive", LastLogin = "2023-09-10 11:00" },
-					new AdminUser { Id = "#004", Name = "Alice Brown", Email = "alice@example.com", Role = "Customer", Status = "Active", LastLogin = "2023-10-26 09:00" }
-				},
-				Categories = new List<AdminCategory>
-				{
-					new AdminCategory { Name = "Ana Yemek", Description = "Tüm ana yemekler", Status = "Aktif", CreatedAt = "15.03.2023" },
-					new AdminCategory { Name = "Tatlı", Description = "Tatlı ve şekerli", Status = "Aktif", CreatedAt = "10.03.2023" },
-					new AdminCategory { Name = "Yeşillik", Description = "Salata ve yeşil tabaklar", Status = "Pasif", CreatedAt = "01.03.2023" },
-					new AdminCategory { Name = "Çorba", Description = "Sıcak-soğuk çorba", Status = "Aktif", CreatedAt = "20.02.2023" }
-				}
+				Recipes = adminRecipes,
+				Users = adminUsers,
+				Categories = adminCategories
 			};
 		}
 
-		public IActionResult Pending()
+		public async Task<IActionResult> Pending()
 		{
 			ViewData["AdminActive"] = "Pending";
-			return View("RecipesPending", BuildModel("Pending"));
+			return View("RecipesPending", await BuildModelAsync("Pending"));
 		}
 
-		public IActionResult Approved()
+		public async Task<IActionResult> Approved()
 		{
 			ViewData["AdminActive"] = "Approved";
-			return View("RecipesApproved", BuildModel("Approved"));
+			return View("RecipesApproved", await BuildModelAsync("Approved"));
 		}
 
-		public IActionResult Rejected()
+		public async Task<IActionResult> Rejected()
 		{
 			ViewData["AdminActive"] = "Rejected";
-			return View("RecipesRejected", BuildModel("Rejected"));
+			return View("RecipesRejected", await BuildModelAsync("Rejected"));
 		}
 
-		public IActionResult All()
+		public async Task<IActionResult> All()
 		{
 			ViewData["AdminActive"] = "All";
-			return View("RecipesAll", BuildModel("All"));
+			return View("RecipesAll", await BuildModelAsync("All"));
 		}
 
-		public IActionResult Users()
+		public async Task<IActionResult> Users()
 		{
 			ViewData["AdminActive"] = "Users";
-			return View("Users", BuildModel("Users"));
+			return View("Users", await BuildModelAsync("Users"));
 		}
 
-		public IActionResult Categories()
+		public async Task<IActionResult> Categories()
 		{
 			ViewData["AdminActive"] = "Categories";
-			return View("Categories", BuildModel("Categories"));
+			return View("Categories", await BuildModelAsync("Categories"));
 		}
 
-		public IActionResult Settings()
+		public async Task<IActionResult> Settings()
 		{
 			ViewData["AdminActive"] = "Settings";
-			return View("Settings", BuildModel("Settings"));
+			return View("Settings", await BuildModelAsync("Settings"));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Approve(int id)
+		{
+			var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id);
+			if (recipe != null)
+			{
+				recipe.AdminStatus = "Approved";
+				recipe.AdminRejectionReason = null;
+				await _context.SaveChangesAsync();
+			}
+			return RedirectToAction(nameof(Pending));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Reject(int id, string? reason)
+		{
+			var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id);
+			if (recipe != null)
+			{
+				recipe.AdminStatus = "Rejected";
+				recipe.AdminRejectionReason = string.IsNullOrWhiteSpace(reason) ? "Reddedildi" : reason.Trim();
+				await _context.SaveChangesAsync();
+			}
+			return RedirectToAction(nameof(Pending));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Delete(int id)
+		{
+			var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id);
+			if (recipe != null)
+			{
+				_context.Recipes.Remove(recipe);
+				await _context.SaveChangesAsync();
+			}
+			return RedirectToAction(nameof(All));
+		}
+
+		public async Task<IActionResult> Detail(int id)
+		{
+			var recipe = await _context.Recipes
+				.Include(r => r.Ingredients)
+				.Include(r => r.Steps)
+				.Include(r => r.Comments)
+				.AsNoTracking()
+				.FirstOrDefaultAsync(r => r.Id == id);
+
+			if (recipe == null)
+			{
+				return RedirectToAction(nameof(Pending));
+			}
+
+			var ownerName = await _context.Users
+				.AsNoTracking()
+				.Where(u => u.Id == recipe.UserId)
+				.Select(u => $"{u.FirstName} {u.LastName}".Trim())
+				.FirstOrDefaultAsync() ?? $"Kiler Kullanıcısı #{recipe.UserId}";
+
+			var model = new RecipeDetailViewModel
+			{
+				Recipe = recipe,
+				Ingredients = recipe.Ingredients.OrderBy(i => i.Id).ToList(),
+				Steps = recipe.Steps.OrderBy(s => s.Id).ToList(),
+				Comments = recipe.Comments.OrderByDescending(c => c.CreatedAt).ToList(),
+				OwnerName = ownerName
+			};
+
+			ViewBag.IsOwner = false;
+
+			return View("~/Views/App/RecipeDetail.cshtml", model);
 		}
 	}
 }
