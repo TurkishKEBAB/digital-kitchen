@@ -12,8 +12,8 @@ namespace Kiler.Controllers
 {
 	public class AccountController : Controller
 	{
-		private readonly KilerContext _context;
-		private readonly IConfiguration _configuration;
+		private readonly KilerContext _context; //DB’den Users tablosuna erişim.
+		private readonly IConfiguration _configuration; //appsettings.json gibi config dosyalarından değer okumak (Admin hesabı).
 
 		public AccountController(KilerContext context, IConfiguration configuration)
 		{
@@ -22,14 +22,14 @@ namespace Kiler.Controllers
 		}
 
 		[HttpGet]
-		public IActionResult Login()
+		public IActionResult Login() //Login sayfasını açar.
 		{
-			return View(new LoginViewModel());
+			return View(new LoginViewModel()); //Boş bir model ile view'ı döner.
 		}
 
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Login(LoginViewModel model)
+		[HttpPost] //Login formu gönderildiğinde çalışır.
+		[ValidateAntiForgeryToken] //kötü niyetli istekleri engellemek için.
+		public async Task<IActionResult> Login(LoginViewModel model) 
 		{
 			if (!ModelState.IsValid)
 			{
@@ -38,12 +38,14 @@ namespace Kiler.Controllers
 
 			var normalizedEmail = model.Email.Trim().ToLowerInvariant();
 
+            //Admin kullanıcıyı DB’de tutmaktan ziyade config üzerinden yöneterek hızlı bir admin erişimi sağladık
 			if (TryHandleAdminLogin(normalizedEmail, model.Password))
 			{
 				TempData["Message"] = "Admin paneline hos geldiniz.";
 				return RedirectToAction("Pending", "Admin");
 			}
 
+           //AsNoTracking() performans için: sadece okuma var, güncelleme yok.
 			var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == normalizedEmail);
 
 			if (user == null || !VerifyPassword(user.PasswordHash, model.Password))
@@ -64,7 +66,7 @@ namespace Kiler.Controllers
 		}
 
 		[HttpPost]
-		[ValidateAntiForgeryToken]
+		[ValidateAntiForgeryToken] 
 		public async Task<IActionResult> Register(RegisterViewModel model)
 		{
 			if (!ModelState.IsValid)
@@ -73,6 +75,7 @@ namespace Kiler.Controllers
 			}
 
 			var normalizedEmail = model.Email.Trim().ToLowerInvariant();
+			//AnyAsync hızlıdır: sadece var mı yok mu bakar.
 			var exists = await _context.Users.AnyAsync(u => u.Email == normalizedEmail);
 			if (exists)
 			{
@@ -85,9 +88,11 @@ namespace Kiler.Controllers
 				FirstName = model.FirstName.Trim(),
 				LastName = model.LastName.Trim(),
 				Email = normalizedEmail,
+				//Şifre plain text saklanmıyor. Hash olarak DB’ye yazılıyor.
 				PasswordHash = HashPassword(model.Password)
 			};
 
+            //Yeni kullanıcıyı DB’ye ekle ve kaydet.
 			_context.Users.Add(user);
 			await _context.SaveChangesAsync();
 
@@ -104,6 +109,7 @@ namespace Kiler.Controllers
 			return RedirectToAction("Index", "Home");
 		}
 
+        //yardımcı fonksiyonlar
 		private void SignInUser(UserAccount user)
 		{
 			HttpContext.Session.SetString("IsLoggedIn", "true");
@@ -125,6 +131,7 @@ namespace Kiler.Controllers
 
 		private static string HashPassword(string password)
 		{
+			//Password → SHA256 hash → hex string.
 			using var sha = SHA256.Create();
 			var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
 			return Convert.ToHexString(bytes);

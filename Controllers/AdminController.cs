@@ -21,11 +21,12 @@ namespace Kiler.Controllers
 		private async Task<AdminDashboardViewModel> BuildModelAsync(string menu)
 		{
 			var recipes = await _context.Recipes
-				.AsNoTracking()
-				.OrderByDescending(r => r.CreatedAt)
+				.AsNoTracking() //Veritabanından takip etmeden çekiyoruz.
+				.OrderByDescending(r => r.CreatedAt) //En yeni tarif en üstte.
 				.ToListAsync();
 
 			var users = await _context.Users.AsNoTracking().ToListAsync();
+			//Id -> Ad Soyad şeklinde bir dictionary yapılıyor.Tarif listesinde her tarif için kullanıcı adını hızlı bulmak.
 			var userLookup = users.ToDictionary(
 				u => u.Id,
 				u => $"{u.FirstName} {u.LastName}".Trim());
@@ -81,7 +82,7 @@ namespace Kiler.Controllers
 
 		public async Task<IActionResult> Pending()
 		{
-			ViewData["AdminActive"] = "Pending";
+			ViewData["AdminActive"] = "Pending"; //Hangi menünün aktif olduğunu belirtir
 			return View("RecipesPending", await BuildModelAsync("Pending"));
 		}
 
@@ -164,6 +165,7 @@ namespace Kiler.Controllers
 
 		public async Task<IActionResult> Detail(int id)
 		{
+			//Recipe ile birlikte ilişkili tablolar da çekiliyor. Include sayesinde tek seferde data geliyor.
 			var recipe = await _context.Recipes
 				.Include(r => r.Ingredients)
 				.Include(r => r.Steps)
@@ -191,6 +193,7 @@ namespace Kiler.Controllers
 				OwnerName = ownerName
 			};
 
+//Aynı RecipeDetail view’ı hem normal kullanıcı hem admin için kullanıldığı için burada “admin owner değil” diye işaretleniyor.
 			ViewBag.IsOwner = false;
 
 			return View("~/Views/App/RecipeDetail.cshtml", model);

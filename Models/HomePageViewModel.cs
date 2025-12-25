@@ -8,10 +8,10 @@ namespace Kiler.Models
 		public string Title { get; set; } = string.Empty;
 		public string Description { get; set; } = string.Empty;
 		public string Duration { get; set; } = string.Empty;
-		public string Servings { get; set; } = string.Empty;
+		public string Servings { get; set; } = string.Empty; //kaç kişilik
 		public string ImagePath { get; set; } = string.Empty;
-		public string Badge { get; set; } = string.Empty;
-		public string Slug { get; set; } = string.Empty;
+		public string Badge { get; set; } = string.Empty; //etiket
+		public string Slug { get; set; } = string.Empty; //unique kimliği
 		public string OwnerName { get; set; } = string.Empty;
 		public List<string> DietTags { get; set; } = new();
 	}
@@ -27,7 +27,7 @@ namespace Kiler.Models
 		public string Icon { get; set; } = string.Empty;
 		public string Title { get; set; } = string.Empty;
 		public string Description { get; set; } = string.Empty;
-		public string ActionLabel { get; set; } = string.Empty;
+		public string ActionLabel { get; set; } = string.Empty; //e.g., "Learn More"
 	}
 
 	public class DietPlan

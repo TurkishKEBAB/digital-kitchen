@@ -1,10 +1,6 @@
 {
   "Files": [
     {
-      "Id": "D:\\digital-kitchen\\digital-kitchen\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\Kiler.bundle.scp.css",
-      "PackagePath": "staticwebassets\\Kiler.bundle.scp.css"
-    },
-    {
       "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\css\\site.css",
       "PackagePath": "staticwebassets\\css\\site.css"
     },
@@ -297,6 +293,10 @@
       "PackagePath": "staticwebassets\\uploads\\recipes\\29a2303e-5f4b-4006-9b38-fa0e2b313630.png"
     },
     {
+      "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\2f99c3bf-8b0b-4c00-a011-f131a1b2e0b2.jpg",
+      "PackagePath": "staticwebassets\\uploads\\recipes\\2f99c3bf-8b0b-4c00-a011-f131a1b2e0b2.jpg"
+    },
+    {
       "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\526da771-09ef-494b-bf47-f21b2a7bcc34.jpg",
       "PackagePath": "staticwebassets\\uploads\\recipes\\526da771-09ef-494b-bf47-f21b2a7bcc34.jpg"
     },
@@ -311,6 +311,10 @@
     {
       "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\660754b3-9188-4cda-8719-7836f2a9a0d8.jpg",
       "PackagePath": "staticwebassets\\uploads\\recipes\\660754b3-9188-4cda-8719-7836f2a9a0d8.jpg"
+    },
+    {
+      "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\6bfecc29-0e4d-4fd9-b31f-8ae9ae1bb50b.jpg",
+      "PackagePath": "staticwebassets\\uploads\\recipes\\6bfecc29-0e4d-4fd9-b31f-8ae9ae1bb50b.jpg"
     },
     {
       "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\6f958311-46db-402f-97b2-bd904162c0f1.png",
@@ -365,6 +369,10 @@
       "PackagePath": "staticwebassets\\uploads\\recipes\\bc09560a-1ac4-4556-b2e5-c20064eb830c.jfif"
     },
     {
+      "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\c347d69e-6938-4fd4-ba46-abce43be9372.jpg",
+      "PackagePath": "staticwebassets\\uploads\\recipes\\c347d69e-6938-4fd4-ba46-abce43be9372.jpg"
+    },
+    {
       "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\d1b9d732-10ea-4435-bd64-bf87004efc33.png",
       "PackagePath": "staticwebassets\\uploads\\recipes\\d1b9d732-10ea-4435-bd64-bf87004efc33.png"
     },
@@ -373,8 +381,16 @@
       "PackagePath": "staticwebassets\\uploads\\recipes\\d1bca9b2-6623-467f-8bab-937fd2f14f87.jfif"
     },
     {
+      "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\d655ce01-c63d-4a4c-a280-00112b3eddd8.jpg",
+      "PackagePath": "staticwebassets\\uploads\\recipes\\d655ce01-c63d-4a4c-a280-00112b3eddd8.jpg"
+    },
+    {
       "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\de3a4953-dbc8-4e5e-856d-ceb8b922b366.jpg",
       "PackagePath": "staticwebassets\\uploads\\recipes\\de3a4953-dbc8-4e5e-856d-ceb8b922b366.jpg"
+    },
+    {
+      "Id": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\fd62af47-bced-4d87-8f0b-60871594b65b.jpg",
+      "PackagePath": "staticwebassets\\uploads\\recipes\\fd62af47-bced-4d87-8f0b-60871594b65b.jpg"
     },
     {
       "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.Kiler.Microsoft.AspNetCore.StaticWebAssets.props",

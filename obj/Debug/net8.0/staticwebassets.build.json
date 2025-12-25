@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "JYWSAiu/qsTPTqbi6wQIgI7w210d43hOLZ76W86OyRU=",
+  "Hash": "tfgncejd+3Bgs7O5nwmIF6rAqgTbr9jPQpABs2kQJh4=",
   "Source": "Kiler",
   "BasePath": "_content/Kiler",
   "Mode": "Default",
@@ -16,44 +16,6 @@
     }
   ],
   "Assets": [
-    {
-      "Identity": "D:\\digital-kitchen\\digital-kitchen\\obj\\Debug\\net8.0\\scopedcss\\bundle\\Kiler.styles.css",
-      "SourceId": "Kiler",
-      "SourceType": "Computed",
-      "ContentRoot": "D:\\digital-kitchen\\digital-kitchen\\obj\\Debug\\net8.0\\scopedcss\\bundle\\",
-      "BasePath": "_content/Kiler",
-      "RelativePath": "Kiler.styles.css",
-      "AssetKind": "All",
-      "AssetMode": "CurrentProject",
-      "AssetRole": "Primary",
-      "AssetMergeBehavior": "",
-      "AssetMergeSource": "",
-      "RelatedAsset": "",
-      "AssetTraitName": "ScopedCss",
-      "AssetTraitValue": "ApplicationBundle",
-      "CopyToOutputDirectory": "Never",
-      "CopyToPublishDirectory": "PreserveNewest",
-      "OriginalItemSpec": "D:\\digital-kitchen\\digital-kitchen\\obj\\Debug\\net8.0\\scopedcss\\bundle\\Kiler.styles.css"
-    },
-    {
-      "Identity": "D:\\digital-kitchen\\digital-kitchen\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\Kiler.bundle.scp.css",
-      "SourceId": "Kiler",
-      "SourceType": "Computed",
-      "ContentRoot": "D:\\digital-kitchen\\digital-kitchen\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\",
-      "BasePath": "_content/Kiler",
-      "RelativePath": "Kiler.bundle.scp.css",
-      "AssetKind": "All",
-      "AssetMode": "Reference",
-      "AssetRole": "Primary",
-      "AssetMergeBehavior": "",
-      "AssetMergeSource": "",
-      "RelatedAsset": "",
-      "AssetTraitName": "ScopedCss",
-      "AssetTraitValue": "ProjectBundle",
-      "CopyToOutputDirectory": "Never",
-      "CopyToPublishDirectory": "PreserveNewest",
-      "OriginalItemSpec": "D:\\digital-kitchen\\digital-kitchen\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\Kiler.bundle.scp.css"
-    },
     {
       "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\css\\site.css",
       "SourceId": "Kiler",
@@ -1442,6 +1404,25 @@
       "OriginalItemSpec": "wwwroot\\uploads\\recipes\\29a2303e-5f4b-4006-9b38-fa0e2b313630.png"
     },
     {
+      "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\2f99c3bf-8b0b-4c00-a011-f131a1b2e0b2.jpg",
+      "SourceId": "Kiler",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\",
+      "BasePath": "_content/Kiler",
+      "RelativePath": "uploads/recipes/2f99c3bf-8b0b-4c00-a011-f131a1b2e0b2.jpg",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\uploads\\recipes\\2f99c3bf-8b0b-4c00-a011-f131a1b2e0b2.jpg"
+    },
+    {
       "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\526da771-09ef-494b-bf47-f21b2a7bcc34.jpg",
       "SourceId": "Kiler",
       "SourceType": "Discovered",
@@ -1516,6 +1497,25 @@
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\uploads\\recipes\\660754b3-9188-4cda-8719-7836f2a9a0d8.jpg"
+    },
+    {
+      "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\6bfecc29-0e4d-4fd9-b31f-8ae9ae1bb50b.jpg",
+      "SourceId": "Kiler",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\",
+      "BasePath": "_content/Kiler",
+      "RelativePath": "uploads/recipes/6bfecc29-0e4d-4fd9-b31f-8ae9ae1bb50b.jpg",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\uploads\\recipes\\6bfecc29-0e4d-4fd9-b31f-8ae9ae1bb50b.jpg"
     },
     {
       "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\6f958311-46db-402f-97b2-bd904162c0f1.png",
@@ -1765,6 +1765,25 @@
       "OriginalItemSpec": "wwwroot\\uploads\\recipes\\bc09560a-1ac4-4556-b2e5-c20064eb830c.jfif"
     },
     {
+      "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\c347d69e-6938-4fd4-ba46-abce43be9372.jpg",
+      "SourceId": "Kiler",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\",
+      "BasePath": "_content/Kiler",
+      "RelativePath": "uploads/recipes/c347d69e-6938-4fd4-ba46-abce43be9372.jpg",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\uploads\\recipes\\c347d69e-6938-4fd4-ba46-abce43be9372.jpg"
+    },
+    {
       "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\d1b9d732-10ea-4435-bd64-bf87004efc33.png",
       "SourceId": "Kiler",
       "SourceType": "Discovered",
@@ -1803,6 +1822,25 @@
       "OriginalItemSpec": "wwwroot\\uploads\\recipes\\d1bca9b2-6623-467f-8bab-937fd2f14f87.jfif"
     },
     {
+      "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\d655ce01-c63d-4a4c-a280-00112b3eddd8.jpg",
+      "SourceId": "Kiler",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\",
+      "BasePath": "_content/Kiler",
+      "RelativePath": "uploads/recipes/d655ce01-c63d-4a4c-a280-00112b3eddd8.jpg",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\uploads\\recipes\\d655ce01-c63d-4a4c-a280-00112b3eddd8.jpg"
+    },
+    {
       "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\de3a4953-dbc8-4e5e-856d-ceb8b922b366.jpg",
       "SourceId": "Kiler",
       "SourceType": "Discovered",
@@ -1820,6 +1858,25 @@
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\uploads\\recipes\\de3a4953-dbc8-4e5e-856d-ceb8b922b366.jpg"
+    },
+    {
+      "Identity": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\uploads\\recipes\\fd62af47-bced-4d87-8f0b-60871594b65b.jpg",
+      "SourceId": "Kiler",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\digital-kitchen\\digital-kitchen\\wwwroot\\",
+      "BasePath": "_content/Kiler",
+      "RelativePath": "uploads/recipes/fd62af47-bced-4d87-8f0b-60871594b65b.jpg",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\uploads\\recipes\\fd62af47-bced-4d87-8f0b-60871594b65b.jpg"
     }
   ]
 }

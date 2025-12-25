@@ -14,7 +14,7 @@ namespace Kiler.Controllers
     public class AppController : Controller
 	{
 		private readonly KilerContext _context;
-		private readonly IWebHostEnvironment _environment;
+		private readonly IWebHostEnvironment _environment; //Sunucunun wwwroot yoluna erişmek için kullanılır.
 		private static readonly string[] _allowedImageExtensions = new[] { ".jpg", ".jpeg", ".png" };
 		private static readonly string[] _allowedCategories = new[] { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
 
