@@ -50,8 +50,11 @@
                     <td><span class="status-pill @user.Status.ToLower()">@user.Status</span></td>
                     <td>@user.LastLogin</td>
                     <td class="actions">
-                        <button class="btn-icon">✏️</button>
-                        <button class="btn-icon">🗑</button>
+                        <form asp-controller="Admin" asp-action="DeleteUser" method="post" style="display:inline;" onsubmit="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <button class="btn-icon" type="submit">🗑</button>
+                        </form>
                     </td>
                 </tr>
             }

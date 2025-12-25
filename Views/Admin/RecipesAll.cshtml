@@ -40,7 +40,7 @@
         <tbody>
             @foreach (var recipe in Model.Recipes)
             {
-                <tr data-title="@recipe.Title" data-author="@recipe.Author" data-category="@recipe.Category" data-status="@recipe.Status">
+                <tr data-title="@recipe.Title" data-author="@recipe.Author" data-category="@recipe.Category" data-status="@recipe.Status" data-id="@recipe.Id">
                     <td><input type="checkbox" /></td>
                     <td class="link-cell">@recipe.Title</td>
                     <td class="link-cell">@recipe.Author</td>
@@ -50,9 +50,12 @@
                     </td>
                     <td>@recipe.SubmittedAt</td>
                     <td class="actions">
-                        <button class="btn-icon">👁</button>
-                        <button class="btn-icon">✏️</button>
-                        <button class="btn-icon">🗑</button>
+                        <button class="btn-icon view-recipe" type="button" title="Detay" data-id="@recipe.Id">👁</button>
+                        <form asp-controller="Admin" asp-action="Delete" method="post" style="display:inline;" onsubmit="return confirm('Tarifi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <button type="submit" class="btn-icon" title="Sil">🗑</button>
+                        </form>
                     </td>
                 </tr>
             }
@@ -62,6 +65,18 @@
         <span>Toplam @Model.Recipes.Count() kayıt</span>
     </div>
 </section>
+
+<div id="detail-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card" id="detail-card">
+        <h4>Tarif Detayı</h4>
+        <p id="detail-title" style="font-weight:700; margin:0 0 0.5rem 0;"></p>
+        <p id="detail-author" style="margin:0 0 0.25rem 0;"></p>
+        <p id="detail-category" style="margin:0 0 0.25rem 0;"></p>
+        <p id="detail-status" style="margin:0 0 0.75rem 0;"></p>
+        <p id="detail-date" style="margin:0 0 0.5rem 0;"></p>
+        <button type="button" id="detail-close" class="ghost-button" style="margin-top:0.75rem;">Kapat</button>
+    </div>
+</div>
 
 @section Scripts {
     <script>
@@ -98,6 +113,33 @@
                 if (statusSelect) statusSelect.value = '';
                 if (categorySelect) categorySelect.value = '';
                 apply();
+            });
+
+            // View modal
+            const modal = document.getElementById('detail-modal');
+            const closeBtn = document.getElementById('detail-close');
+            const titleEl = document.getElementById('detail-title');
+            const authorEl = document.getElementById('detail-author');
+            const categoryEl = document.getElementById('detail-category');
+            const statusEl = document.getElementById('detail-status');
+            const dateEl = document.getElementById('detail-date');
+
+            const viewButtons = document.querySelectorAll('.view-recipe');
+            viewButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const row = btn.closest('tr');
+                    if (!row) return;
+                    titleEl.textContent = row.dataset.title || '';
+                    authorEl.textContent = "Yazar: " + (row.dataset.author || '');
+                    categoryEl.textContent = "Kategori: " + (row.dataset.category || '');
+                    statusEl.textContent = "Durum: " + (row.dataset.status || '');
+                    dateEl.textContent = "Gönderim: " + (row.querySelector('td:nth-child(6)')?.textContent?.trim() || '');
+                    if (modal) modal.style.display = 'flex';
+                });
+            });
+
+            closeBtn?.addEventListener('click', () => {
+                if (modal) modal.style.display = 'none';
             });
         })();
     </script>

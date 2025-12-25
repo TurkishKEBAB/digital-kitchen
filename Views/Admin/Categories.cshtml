@@ -38,8 +38,11 @@
                     <td><span class="status-pill @(category.Status == "Aktif" ? "approved" : "rejected")">@category.Status</span></td>
                     <td>@category.CreatedAt</td>
                     <td class="actions">
-                        <button class="btn-icon">✏️</button>
-                        <button class="btn-icon">🗑</button>
+                        <form asp-controller="Admin" asp-action="DeleteCategory" method="post" style="display:inline;" onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="name" value="@category.Name" />
+                            <button class="btn-icon" type="submit">🗑</button>
+                        </form>
                     </td>
                 </tr>
             }

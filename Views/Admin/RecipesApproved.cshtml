@@ -51,12 +51,7 @@
                     <td>@recipe.SubmittedAt</td>
                     <td>@recipe.LastUpdated</td>
                     <td class="actions">
-                        <a class="btn-icon" asp-controller="App" asp-action="Edit" asp-route-id="@recipe.Id" title="Düzenle">✏️</a>
-                        <form asp-controller="Admin" asp-action="Delete" method="post" style="display:inline;">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@recipe.Id" />
-                            <button type="submit" class="btn-icon" title="Sil">🗑</button>
-                        </form>
+                        <button type="button" class="btn-icon open-status-modal" data-id="@recipe.Id" title="Durum değiştir">✏️</button>
                     </td>
                 </tr>
             }
@@ -68,6 +63,29 @@
         </div>
     </div>
 </section>
+
+<div id="status-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+        <h4>Durum Değiştir</h4>
+        <p>Bu tarifi hangi duruma almak istiyorsun?</p>
+        <div class="modal-actions">
+            <form id="form-pending" asp-controller="Admin" asp-action="SetPending" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="pending-id" />
+                <input type="hidden" name="redirectTo" value="Pending" />
+                <button type="submit" class="ghost-button">Pending'e Al</button>
+            </form>
+            <form id="form-reject" asp-controller="Admin" asp-action="Reject" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="reject-id" />
+                <input type="hidden" name="reason" value="Yayından kaldırıldı" />
+                <input type="hidden" name="redirectTo" value="Approved" />
+                <button type="submit" class="btn-reject">Rejected'a Gönder</button>
+            </form>
+        </div>
+        <button type="button" id="modal-close" class="ghost-button" style="margin-top:0.75rem;">Kapat</button>
+    </div>
+</div>
 
 @section Scripts {
     <script>
@@ -104,6 +122,26 @@
                 if (statusSelect) statusSelect.value = '';
                 if (categorySelect) categorySelect.value = '';
                 apply();
+            });
+
+            // Modal handling
+            const modal = document.getElementById('status-modal');
+            const openButtons = document.querySelectorAll('.open-status-modal');
+            const pendingInput = document.getElementById('pending-id');
+            const rejectInput = document.getElementById('reject-id');
+            const closeBtn = document.getElementById('modal-close');
+
+            openButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    if (pendingInput) pendingInput.value = id;
+                    if (rejectInput) rejectInput.value = id;
+                    if (modal) modal.style.display = 'flex';
+                });
+            });
+
+            closeBtn?.addEventListener('click', () => {
+                if (modal) modal.style.display = 'none';
             });
         })();
     </script>

@@ -31,10 +31,19 @@ namespace Kiler.Controllers
 				u => $"{u.FirstName} {u.LastName}".Trim());
 
 			var categories = await _context.Categories.AsNoTracking().ToListAsync();
-			if (!categories.Any())
+			var defaults = new[] { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
+			var existing = categories.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			var missing = defaults.Where(d => !existing.Contains(d)).ToList();
+
+			if (!categories.Any() || missing.Any())
 			{
-				var distinctCats = recipes.Select(r => r.Category).Distinct().ToList();
-				categories = distinctCats.Select((c, i) => new Category { Id = i + 1, Name = c }).ToList();
+				var toInsert = missing.Any() ? missing : defaults.ToList();
+				foreach (var cat in toInsert)
+				{
+					_context.Categories.Add(new Category { Name = cat });
+				}
+				await _context.SaveChangesAsync();
+				categories = await _context.Categories.AsNoTracking().ToListAsync();
 			}
 
 			var adminRecipes = recipes.Select(r => new AdminRecipe
@@ -123,7 +132,36 @@ namespace Kiler.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Approve(int id)
+		public async Task<IActionResult> DeleteCategory(string name)
+		{
+			if (!string.IsNullOrWhiteSpace(name))
+			{
+				var category = await _context.Categories.FirstOrDefaultAsync(c => c.Name == name);
+				if (category != null)
+				{
+					_context.Categories.Remove(category);
+					await _context.SaveChangesAsync();
+				}
+			}
+			return RedirectToAction(nameof(Categories));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> DeleteUser(int id)
+		{
+			var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+			if (user != null)
+			{
+				_context.Users.Remove(user);
+				await _context.SaveChangesAsync();
+			}
+			return RedirectToAction(nameof(Users));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Approve(int id, string? redirectTo)
 		{
 			var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id);
 			if (recipe != null)
@@ -132,12 +170,26 @@ namespace Kiler.Controllers
 				recipe.AdminRejectionReason = null;
 				await _context.SaveChangesAsync();
 			}
-			return RedirectToAction(nameof(Pending));
+			return RedirectToAction(string.IsNullOrWhiteSpace(redirectTo) ? nameof(Pending) : redirectTo);
 		}
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Reject(int id, string? reason)
+		public async Task<IActionResult> SetPending(int id, string? redirectTo)
+		{
+			var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id);
+			if (recipe != null)
+			{
+				recipe.AdminStatus = "Pending";
+				recipe.AdminRejectionReason = null;
+				await _context.SaveChangesAsync();
+			}
+			return RedirectToAction(string.IsNullOrWhiteSpace(redirectTo) ? nameof(Pending) : redirectTo);
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> Reject(int id, string? reason, string? redirectTo)
 		{
 			var recipe = await _context.Recipes.FirstOrDefaultAsync(r => r.Id == id);
 			if (recipe != null)
@@ -146,7 +198,7 @@ namespace Kiler.Controllers
 				recipe.AdminRejectionReason = string.IsNullOrWhiteSpace(reason) ? "Reddedildi" : reason.Trim();
 				await _context.SaveChangesAsync();
 			}
-			return RedirectToAction(nameof(Pending));
+			return RedirectToAction(string.IsNullOrWhiteSpace(redirectTo) ? nameof(Pending) : redirectTo);
 		}
 
 		[HttpPost]

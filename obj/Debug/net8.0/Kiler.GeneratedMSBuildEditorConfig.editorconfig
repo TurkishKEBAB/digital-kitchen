@@ -9,115 +9,117 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = Kiler
 build_property.RootNamespace = Kiler
-build_property.ProjectDir = D:\digital-kitchen\digital-kitchen\
+build_property.ProjectDir = C:\Users\musta\VsCodeProjects\Kiler\digital-kitchen\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = D:\digital-kitchen\digital-kitchen
+build_property.MSBuildProjectDirectory = C:\Users\musta\VsCodeProjects\Kiler\digital-kitchen
 build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Account/Login.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Account/Register.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/Categories.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/Categories.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ2F0ZWdvcmllcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/RecipesAll.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/RecipesAll.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVjaXBlc0FsbC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/RecipesApproved.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/RecipesApproved.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVjaXBlc0FwcHJvdmVkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/RecipesPending.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/RecipesPending.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVjaXBlc1BlbmRpbmcuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/RecipesRejected.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/RecipesRejected.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmVjaXBlc1JlamVjdGVkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/Settings.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/Settings.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cU2V0dGluZ3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/Users.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/Users.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cVXNlcnMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Admin/_AdminLayout.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Admin/_AdminLayout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cX0FkbWluTGF5b3V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/AddRecipe.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/AddRecipe.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXEFkZFJlY2lwZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/Assistant.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/Assistant.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXEFzc2lzdGFudC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/Categories.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/Categories.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXENhdGVnb3JpZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/Dashboard.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/Dashboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXERhc2hib2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/DietPlans.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/DietPlans.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXERpZXRQbGFucy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/Edit.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/Profile.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXFByb2ZpbGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/RecipeDetail.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/RecipeDetail.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXFJlY2lwZURldGFpbC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/App/Recipes.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/App/Recipes.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBwXFJlY2lwZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Home/Index.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Home/Privacy.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Shared/Error.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/_ViewImports.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/_ViewStart.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/digital-kitchen/digital-kitchen/Views/Shared/_Layout.cshtml]
+[C:/Users/musta/VsCodeProjects/Kiler/digital-kitchen/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-c04wdjsjrf
