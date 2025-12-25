@@ -1,0 +1,25 @@
+@model Kiler.Models.HomePageViewModel
+@{
+    ViewData["Title"] = "AI Asistanı";
+}
+
+<section class="section-header">
+    <div>
+        <h1>AI Mutfak Asistanı</h1>
+        <p>Tarif öner, mevcut tarifleri güncelle, pişirme tekniklerini keşfet.</p>
+    </div>
+    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+</section>
+
+<div class="assistant-grid">
+    @foreach (var feature in Model.AssistantFeatures)
+    {
+        var fragment = feature.Title.Replace(" ", "").ToLower();
+        <article class="assistant-card" id="@fragment">
+            <div class="assistant-icon">@feature.Icon</div>
+            <h3>@feature.Title</h3>
+            <p>@feature.Description</p>
+            <a class="primary-button" asp-controller="App" asp-action="Recipes">Başlat</a>
+        </article>
+    }
+</div>

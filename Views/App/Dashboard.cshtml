@@ -1,0 +1,172 @@
+﻿@model Kiler.Models.HomePageViewModel
+@{
+    ViewData["Title"] = "Kiler Paneli";
+}
+
+<section class="hero-card" id="hero">
+    <div class="hero-content">
+        <p class="hero-eyebrow">Hoş geldin</p>
+        <h1>@Model.HeroTitle</h1>
+    </div>
+</section>
+
+<section class="diets-section" id="diets">
+    <div class="section-header">
+        <div>
+            <h2>Özel Diyetler</h2>
+            <p>Beslenme hedeflerine uygun tarifleri keşfet.</p>
+        </div>
+        <div class="section-actions">
+            <a class="ghost-button" asp-action="DietPlans">Tümünü Gör</a>
+        </div>
+    </div>
+    <div class="chip-row diet-filter">
+        <button type="button" class="chip filter-chip active" data-filter="all">Tümü</button>
+        @{
+            var diets = new[] { "Vegan", "Vejetaryen", "Glütensiz (Çölyak)", "Ketojenik", "Laktozsuz", "Diyabetik", "Şekersiz", "Düşük Kalorili" };
+        }
+        @foreach (var diet in diets)
+        {
+            var filter = diet.Replace(" ", string.Empty).ToLower();
+            <button type="button" class="chip filter-chip" data-filter="@filter">@diet</button>
+        }
+    </div>
+    <div class="recipe-carousel">
+        <button class="carousel-button prev" type="button" data-target="diet-cards" aria-label="Önceki tarifler">
+            <span>&lsaquo;</span>
+        </button>
+        <div class="recipe-track filter-area" id="diet-cards">
+            @foreach (var recipe in Model.SpecialDietRecipes)
+            {
+                var tags = (recipe.DietTags ?? new List<string>()).Where(t => !string.IsNullOrWhiteSpace(t)).ToList();
+                var tag = new string((recipe.Badge ?? tags.FirstOrDefault() ?? string.Empty).ToLower().Where(char.IsLetterOrDigit).ToArray());
+                var tagData = string.Join(",", tags);
+                var badgeText = string.IsNullOrWhiteSpace(recipe.Badge) ? tags.FirstOrDefault() ?? string.Empty : recipe.Badge;
+                <article class="recipe-card" data-tag="@tag" data-tags="@tagData" data-title="@recipe.Title">
+                    <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
+                    <div class="recipe-body">
+                        <div class="diet-card-title">
+                            <span class="diet-badge">@badgeText</span>
+                        </div>
+                        <h3>@recipe.Title</h3>
+                        <p>@recipe.Description</p>
+                        <p class="recipe-owner">Paylaşan: @recipe.OwnerName</p>
+                        <div class="recipe-meta">
+                            <span>@recipe.Duration</span>
+                            <span>@recipe.Servings</span>
+                        </div>
+                        <a class="ghost-button" asp-action="RecipeDetail" asp-route-id="@recipe.Slug">Görüntüle</a>
+                    </div>
+                </article>
+            }
+        </div>
+        <button class="carousel-button next" type="button" data-target="diet-cards" aria-label="Sonraki tarifler">
+            <span>&rsaquo;</span>
+        </button>
+    </div>
+</section>
+
+<section class="featured-section" id="recipes">
+    <div class="section-header">
+        <h2>Öne Çıkan Tarifler</h2>
+        <a class="ghost-button" asp-controller="App" asp-action="Recipes">Tüm Tarifleri Gör</a>
+    </div>
+    <div class="recipe-carousel">
+        <button class="carousel-button prev" type="button" data-target="featured-cards" aria-label="Önceki tarifler">
+            <span>&lsaquo;</span>
+        </button>
+        <div class="recipe-track" id="featured-cards">
+            @foreach (var recipe in Model.FeaturedRecipes)
+            {
+                <article class="recipe-card" data-title="@recipe.Title">
+                    <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
+                    <div class="recipe-body">
+                        <h3>@recipe.Title</h3>
+                        <p>@recipe.Description</p>
+                        <p class="recipe-owner">Paylaşan: @recipe.OwnerName</p>
+                        <div class="recipe-meta">
+                            <span>@recipe.Duration</span>
+                            <span>@recipe.Servings</span>
+                        </div>
+                        <a class="ghost-button" asp-controller="App" asp-action="RecipeDetail" asp-route-id="@recipe.Slug">Görüntüle</a>
+                    </div>
+                </article>
+            }
+        </div>
+        <button class="carousel-button next" type="button" data-target="featured-cards" aria-label="Sonraki tarifler">
+            <span>&rsaquo;</span>
+        </button>
+    </div>
+</section>
+
+<div class="recipe-modal" id="aiRecipeModal" aria-hidden="true">
+    <div class="modal-overlay" data-close="true"></div>
+    <div class="modal-card" role="dialog" aria-labelledby="aiRecipeTitle">
+        <button type="button" class="modal-close" data-close="true" aria-label="Kapat">×</button>
+        <h2 id="aiRecipeTitle">Akıllı Tarif Bul</h2>
+        <p>Malzemelerini gir ya da hazır seçeneklerden işaretle, AI sana özel tarif önersin.</p>
+        <form id="aiRecipeForm" class="stack-form">
+            <label for="aiIngredients">Malzemeler</label>
+            <textarea id="aiIngredients" rows="3" placeholder="Örn. tavuk göğsü, brokoli, kaju..."></textarea>
+            <div class="modal-options">
+                <label><input type="checkbox" value="Fırın"> Fırın kullanabilirim</label>
+                <label><input type="checkbox" value="Hızlı"> 20 dk içerisinde olsun</label>
+                <label><input type="checkbox" value="Vegan"> Vegan tercih ediyorum</label>
+            </div>
+            <button type="submit" class="primary-button">Tarif Öner</button>
+        </form>
+        <div class="modal-result" id="aiRecipeResult" hidden>
+            <h3>Önerilen Tarif</h3>
+            <p class="result-title"></p>
+            <p class="result-body"></p>
+            <a class="ghost-button" asp-action="Recipes">Tarife Git</a>
+        </div>
+    </div>
+</div>
+
+<section class="categories-section" id="categories">
+    <div class="section-header">
+        <h2>Popüler Kategoriler</h2>
+        <a class="ghost-button" href="@Url.Action("Categories", "App")">Tüm Kategorileri Gör</a>
+    </div>
+    <div class="category-carousel">
+        <button class="carousel-button prev" type="button" data-target="dashboard-categories" aria-label="Önceki kategoriler">
+            <span>&lsaquo;</span>
+        </button>
+        <div class="category-track" id="dashboard-categories">
+            @foreach (var category in Model.PopularCategories)
+            {
+                var categoryUrl = Url.Action("Recipes", "App", new { category = category.Title });
+                <article class="category-card">
+                    <p class="category-title">@category.Title</p>
+                    <p class="category-count">@category.RecipeCount tarif</p>
+                    <a class="ghost-button" href="@categoryUrl">Görüntüle</a>
+                </article>
+            }
+        </div>
+        <button class="carousel-button next" type="button" data-target="dashboard-categories" aria-label="Sonraki kategoriler">
+            <span>&rsaquo;</span>
+        </button>
+    </div>
+</section>
+
+<section class="assistant-section" id="assistant">
+    <div class="assistant-header">
+        <div>
+            <p class="assistant-eyebrow">AI Mutfak Asistanı</p>
+            <h2>AI Mutfak Asistanı ile Ne Yapabilirsiniz?</h2>
+            <p>Kişiselleştirilmiş tarif önerileri ve pişirme yardımları alın.</p>
+        </div>
+    </div>
+    <div class="assistant-grid">
+        @foreach (var feature in Model.AssistantFeatures)
+        {
+            <article class="assistant-card">
+                <div class="assistant-icon">@feature.Icon</div>
+                <h3>@feature.Title</h3>
+                <p>@feature.Description</p>
+                <a class="ghost-button" asp-action="Assistant" asp-fragment="@(feature.Title.Replace(" ", string.Empty).ToLower())">@feature.ActionLabel</a>
+            </article>
+        }
+    </div>
+</section>

@@ -1,0 +1,45 @@
+@model Kiler.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<section class="form-page">
+    <div class="form-card">
+        <h1>Kayıt Ol</h1>
+        <p class="form-subtitle">AI destekli tariflerini yönetebilmek için yeni bir hesap oluştur.</p>
+        <form asp-controller="Account" asp-action="Register" method="post" class="stack-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <label asp-for="FirstName">Ad</label>
+            <input asp-for="FirstName" type="text" placeholder="Adın" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+
+            <label asp-for="LastName">Soyad</label>
+            <input asp-for="LastName" type="text" placeholder="Soyadın" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+
+            <label asp-for="Email">E-posta Adresi</label>
+            <input asp-for="Email" type="email" placeholder="ornek@mail.com" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+
+            <label asp-for="Password">Şifre</label>
+            <input asp-for="Password" type="password" placeholder="••••••" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+
+            <label asp-for="ConfirmPassword">Şifreyi Tekrarla</label>
+            <input asp-for="ConfirmPassword" type="password" placeholder="••••••" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+
+            <button type="submit" class="primary-button form-button">Kayıt Ol</button>
+        </form>
+        <p class="form-footer">
+            Zaten hesabın var mı?
+            <a asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

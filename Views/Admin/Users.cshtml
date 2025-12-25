@@ -1,0 +1,93 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "User Management";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>User Management</h2>
+        <div class="panel-filters">
+            <input id="user-search" type="text" class="ghost-input" placeholder="İsim, e-posta veya ID ara..." />
+            <select id="user-role" class="ghost-input">
+                <option value="">Tüm Roller</option>
+                @foreach (var role in Model.Users.Select(u => u.Role).Distinct())
+                {
+                    <option value="@role">@role</option>
+                }
+            </select>
+            <select id="user-status" class="ghost-input">
+                <option value="">Tüm Statüler</option>
+                @foreach (var status in Model.Users.Select(u => u.Status).Distinct())
+                {
+                    <option value="@status">@status</option>
+                }
+            </select>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr data-name="@user.Name" data-email="@user.Email" data-id="@user.Id" data-role="@user.Role" data-status="@user.Status">
+                    <td><input type="checkbox" /></td>
+                    <td>@user.Id</td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td>@user.Role</td>
+                    <td><span class="status-pill @user.Status.ToLower()">@user.Status</span></td>
+                    <td>@user.LastLogin</td>
+                    <td class="actions">
+                        <button class="btn-icon">✏️</button>
+                        <button class="btn-icon">🗑</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-name]'));
+            const searchBox = document.getElementById('user-search');
+            const roleSelect = document.getElementById('user-role');
+            const statusSelect = document.getElementById('user-status');
+            const normalize = (t) => (t || '').toLowerCase();
+
+            const apply = () => {
+                const q = normalize(searchBox?.value);
+                const role = roleSelect?.value || '';
+                const status = statusSelect?.value || '';
+                rows.forEach(row => {
+                    const name = normalize(row.dataset.name);
+                    const email = normalize(row.dataset.email);
+                    const id = normalize(row.dataset.id);
+                    const r = row.dataset.role || '';
+                    const s = row.dataset.status || '';
+                    const matchText = !q || name.includes(q) || email.includes(q) || id.includes(q);
+                    const matchRole = !role || r === role;
+                    const matchStatus = !status || s === status;
+                    row.style.display = matchText && matchRole && matchStatus ? '' : 'none';
+                });
+            };
+
+            searchBox?.addEventListener('input', apply);
+            roleSelect?.addEventListener('change', apply);
+            statusSelect?.addEventListener('change', apply);
+        })();
+    </script>
+}

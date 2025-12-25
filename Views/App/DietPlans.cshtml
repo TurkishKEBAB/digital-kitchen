@@ -1,0 +1,53 @@
+﻿@model Kiler.Models.HomePageViewModel
+@{
+    ViewData["Title"] = "Özel Diyetler";
+}
+
+<section class="panel-header">
+    <div>
+        <h1>Özel Diyetler</h1>
+        <p>Etiketli diyet dostu tarifleri keşfet.</p>
+    </div>
+    <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+</section>
+
+<div class="chip-row diet-filter">
+    <button type="button" class="chip filter-chip active" data-filter="all">Tümü</button>
+    @{
+        var diets = new[] { "Vegan", "Vejetaryen", "Glütensiz (Çölyak)", "Ketojenik", "Laktozsuz", "Diyabetik", "Şekersiz", "Düşük Kalorili" };
+    }
+    @foreach (var diet in diets)
+    {
+        var filter = diet.Replace(" ", string.Empty).ToLower();
+        <button type="button" class="chip filter-chip" data-filter="@filter">@diet</button>
+    }
+</div>
+
+<div class="page-filters" style="margin-top:1rem;">
+    <div></div>
+    <input type="text" id="dietSearch" class="ghost-input" placeholder="Tariflerde ara..." />
+ </div>
+
+<div class="card-grid filter-area">
+    @foreach (var recipe in Model.SpecialDietRecipes)
+    {
+        var tags = (recipe.DietTags ?? new List<string>()).Where(t => !string.IsNullOrWhiteSpace(t)).ToList();
+        var fragment = new string((recipe.Badge ?? tags.FirstOrDefault() ?? string.Empty).ToLower().Where(char.IsLetterOrDigit).ToArray());
+        var tagData = string.Join(",", tags);
+        var badgeText = string.IsNullOrWhiteSpace(recipe.Badge) ? tags.FirstOrDefault() ?? string.Empty : recipe.Badge;
+        <article class="recipe-card" id="@fragment" data-tag="@fragment" data-tags="@tagData" data-title="@recipe.Title">
+            <img src="@recipe.ImagePath" alt="@($"{recipe.Title} görseli")" />
+            <div class="recipe-body">
+                <span class="diet-badge">@badgeText</span>
+                <h3>@recipe.Title</h3>
+                <p>@recipe.Description</p>
+                <p class="recipe-owner">Paylaşan: @recipe.OwnerName</p>
+                <div class="recipe-meta">
+                    <span>@recipe.Duration</span>
+                    <span>@recipe.Servings</span>
+                </div>
+                <a class="ghost-button" asp-action="RecipeDetail" asp-route-id="@recipe.Slug">Görüntüle</a>
+            </div>
+        </article>
+    }
+</div>

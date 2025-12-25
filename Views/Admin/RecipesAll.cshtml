@@ -1,0 +1,111 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "All Recipes";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>All Recipes</h2>
+        <div class="panel-filters">
+            <input id="all-search" type="text" class="ghost-input" placeholder="Tarif veya yazar ara..." />
+            <select id="all-status" class="ghost-input">
+                <option value="">Duruma göre</option>
+                <option value="Approved">Approved</option>
+                <option value="Pending">Pending</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <select id="all-category" class="ghost-input">
+                <option value="">Kategori</option>
+                @foreach (var cat in Model.Recipes.Select(r => r.Category).Distinct())
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+            <button class="ghost-button" type="button" id="all-clear">Clear Filters</button>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Recipe Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Submission Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recipe in Model.Recipes)
+            {
+                <tr data-title="@recipe.Title" data-author="@recipe.Author" data-category="@recipe.Category" data-status="@recipe.Status">
+                    <td><input type="checkbox" /></td>
+                    <td class="link-cell">@recipe.Title</td>
+                    <td class="link-cell">@recipe.Author</td>
+                    <td>@recipe.Category</td>
+                    <td>
+                        <span class="status-pill @recipe.Status.ToLower()">@recipe.Status</span>
+                    </td>
+                    <td>@recipe.SubmittedAt</td>
+                    <td class="actions">
+                        <a href="@Url.Action("Detail", "Admin", new { id = recipe.Id })" class="btn-icon" title="View">👁</a>
+                        <form asp-action="Delete" asp-controller="Admin" method="post" style="display:inline;" class="delete-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <button type="submit" class="btn-icon delete-btn" title="Delete" onclick="return confirmDelete('@recipe.Title')">🗑</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="pagination">
+        <span>Toplam @Model.Recipes.Count() kayıt</span>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function confirmDelete(recipeName) {
+            return confirm(`"${recipeName}" tarifini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`);
+        }
+
+        (() => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-title]'));
+            const searchBox = document.getElementById('all-search');
+            const statusSelect = document.getElementById('all-status');
+            const categorySelect = document.getElementById('all-category');
+            const clearBtn = document.getElementById('all-clear');
+
+            const normalize = (t) => (t || '').toLowerCase();
+
+            const apply = () => {
+                const q = normalize(searchBox?.value);
+                const stat = statusSelect?.value || '';
+                const cat = categorySelect?.value || '';
+                rows.forEach(row => {
+                    const title = normalize(row.dataset.title);
+                    const author = normalize(row.dataset.author);
+                    const status = row.dataset.status || '';
+                    const category = row.dataset.category || '';
+                    const matchText = !q || title.includes(q) || author.includes(q);
+                    const matchStatus = !stat || status === stat;
+                    const matchCat = !cat || category === cat;
+                    row.style.display = matchText && matchStatus && matchCat ? '' : 'none';
+                });
+            };
+
+            searchBox?.addEventListener('input', apply);
+            statusSelect?.addEventListener('change', apply);
+            categorySelect?.addEventListener('change', apply);
+            clearBtn?.addEventListener('click', () => {
+                if (searchBox) searchBox.value = '';
+                if (statusSelect) statusSelect.value = '';
+                if (categorySelect) categorySelect.value = '';
+                apply();
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Kiler</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Kiler.styles.css" asp-append-version="true" />
+</head>
+@{
+    var isLoggedIn = Context.Session.GetString("IsLoggedIn") == "true";
+    var fullName = Context.Session.GetString("FullName");
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        var fallback = Context.Session.GetString("UserName");
+        fullName = string.IsNullOrWhiteSpace(fallback) ? "Kiler Kullanıcısı" : fallback;
+    }
+}
+<body class="kiler-body">
+    <div class="page-wrapper">
+        <header class="site-header">
+            <div class="layout-container nav-wrapper">
+                <div class="brand-block">
+                    <a class="brand-link" asp-area="" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/killer-logo.png" alt="Kiler logosu" class="brand-logo" />
+                    </a>
+                    <span class="brand-badge">AI tarif eşleştirici</span>
+                </div>
+                <nav class="main-nav" aria-label="Site navigation">
+                    @if (!isLoggedIn)
+                    {
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Keşfet</a>
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="diets">Özel Diyetler</a>
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="recipes">Tarifler</a>
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="assistant">AI Asistanı</a>
+                    }
+                    else
+                    {
+                        <a class="nav-link" asp-area="" asp-controller="App" asp-action="Dashboard">Keşfet</a>
+                        <a class="nav-link" asp-area="" asp-controller="App" asp-action="DietPlans">Özel Diyetler</a>
+                        <a class="nav-link" asp-area="" asp-controller="App" asp-action="Recipes">Tarifler</a>
+                        <a class="nav-link" asp-area="" asp-controller="App" asp-action="Assistant">AI Asistanı</a>
+                        <a class="nav-link" asp-area="" asp-controller="App" asp-action="Profile">Profilim</a>
+                    }
+                </nav>
+                <div class="nav-actions">
+                    @if (!isLoggedIn)
+                    {
+                        <a class="ghost-link" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                        <a class="primary-button" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                    }
+                    else
+                    {
+                        <span class="nav-user-greeting">Merhaba, @fullName</span>
+                        <a class="primary-button" asp-area="" asp-controller="App" asp-action="AddRecipe">Yeni Tarif Ekle</a>
+                        <form class="logout-form" asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="ghost-link logout-link">Çıkış Yap</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <div class="layout-container body-container">
+            <main role="main" class="page-content">
+                @RenderBody()
+            </main>
+        </div>
+
+        <footer class="site-footer">
+            <div class="layout-container footer-wrapper">
+                <div class="footer-brand">
+                    <img src="~/images/killer-logo.png" alt="Kiler logosu" class="footer-logo" />
+                    <div>
+                        <p class="footer-title">Kiler.</p>
+                        <p class="footer-tagline">Elindeki malzemelerle kişiselleştirilmiş tarifler oluştur.</p>
+                    </div>
+                </div>
+                <div class="footer-meta">
+                    <span>SOFT3111 - Spring 2025</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

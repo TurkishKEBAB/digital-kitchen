@@ -1,0 +1,89 @@
+@model Kiler.Models.RecipeDetailViewModel
+@{
+    ViewData["Title"] = Model.Recipe.Title;
+}
+
+<section class="panel-header">
+    <div>
+        <p class="hero-eyebrow">Tarif Detayı</p>
+        <h1>@Model.Recipe.Title</h1>
+        <p class="recipe-owner">Tarifi paylaşan: <strong>@Model.OwnerName</strong></p>
+    </div>
+
+    <div class="detail-actions">
+        <a class="ghost-button" asp-action="Dashboard">Panele Dön</a>
+
+        @if (ViewBag.IsOwner == true)
+        {
+            <a class="primary-button" asp-action="Edit" asp-route-id="@Model.Recipe.Id">Düzenle</a>
+
+            <form asp-action="Delete" asp-route-id="@Model.Recipe.Id" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button class="danger-button" type="submit" onclick="return confirm('Tarifi silmek istiyor musun?');">
+                    Sil
+                </button>
+            </form>
+        }
+    </div>
+</section>
+
+<div class="detail-layout">
+    <div class="detail-main">
+        <img src="@Model.Recipe.ImagePath" alt="@($"{Model.Recipe.Title} görseli")" />
+        <div class="steps-card">
+            <h3>Yapılış Adımları</h3>
+            <ul>
+                @foreach (var step in Model.Steps)
+                {
+                    <li>@step.Description</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <aside class="detail-side">
+        <div class="ingredients-card">
+            <h3>Temel Bilgiler</h3>
+            <div class="detail-meta">
+                <span class="meta-pill">@Model.Recipe.Category</span>
+                <span class="meta-pill">Pişirme: @Model.Recipe.CookTime dk</span>
+                <span class="meta-pill">@Model.Recipe.Servings kişi</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Recipe.DietTags))
+                {
+                    foreach (var tag in Model.Recipe.DietTags.Split(','))
+                    {
+                        <span class="meta-pill">@tag</span>
+                    }
+                }
+            </div>
+            <ul>
+                @foreach (var ingredient in Model.Ingredients)
+                {
+                    <li>@ingredient.Name</li>
+                }
+            </ul>
+        </div>
+
+        <div class="comment-card">
+            <h3>Yorumlar</h3>
+            @if (Model.Comments.Count > 0)
+            {
+                <ul>
+                    @foreach (var comment in Model.Comments)
+                    {
+                        <li><strong>@comment.Author:</strong> @comment.Content</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>Henüz yorum yok.</p>
+            }
+            <form asp-action="AddComment" asp-controller="App" asp-route-id="@Model.Recipe.Id" method="post">
+                @Html.AntiForgeryToken()
+                <textarea name="content" placeholder="Yorumunuzu yazın..." required></textarea>
+                <button class="primary-button" type="submit">Yorum Yap</button>
+            </form>
+        </div>
+    </aside>
+</div>

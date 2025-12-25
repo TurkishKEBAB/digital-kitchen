@@ -1,0 +1,111 @@
+@model Kiler.Models.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Pending Recipes";
+}
+
+<section class="admin-panel-card">
+    <div class="panel-title">
+        <h2>Pending Recipes</h2>
+        <div class="panel-filters">
+            <input id="pending-search" type="text" class="ghost-input" placeholder="Tarif adı veya yazar ara..." />
+            <select id="pending-category" class="ghost-input">
+                <option value="">Tüm Kategoriler</option>
+                @foreach (var cat in Model.Recipes.Select(r => r.Category).Distinct())
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Image</th>
+                <th>Recipe Name</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Submission Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recipe in Model.Recipes)
+            {
+                if (recipe.Status != "Pending") { continue; }
+                <tr data-title="@recipe.Title" data-author="@recipe.Author" data-category="@recipe.Category">
+                    <td><input type="checkbox" /></td>
+                    <td><img src="@recipe.ImagePath" class="table-thumb" alt="@recipe.Title" /></td>
+                    <td class="link-cell">@recipe.Title</td>
+                    <td class="link-cell">@recipe.Author</td>
+                    <td>@recipe.Category</td>
+                    <td>@recipe.SubmittedAt</td>
+                    <td class="actions">
+                        <form asp-action="Approve" asp-controller="Admin" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <button type="submit" class="btn-approve">Approve</button>
+                        </form>
+                        <form asp-action="Reject" asp-controller="Admin" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@recipe.Id" />
+                            <input type="hidden" name="reason" value="Reddedildi" />
+                            <button type="submit" class="btn-reject">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="table-footer">
+        <div>
+            <select class="ghost-input">
+                <option>Select Action</option>
+                <option>Approve</option>
+                <option>Reject</option>
+            </select>
+            <button class="ghost-button">Apply</button>
+        </div>
+        <div class="pagination">
+            <span>Rows per page:</span>
+            <select class="ghost-input small">
+                <option>10</option>
+                <option>20</option>
+            </select>
+            <span>1 - 5 of 12</span>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function confirmDelete(recipeName) {
+            return confirm(`"${recipeName}" tarifini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`);
+        }
+
+        (() => {
+            const rows = Array.from(document.querySelectorAll('tbody tr[data-title]'));
+            const searchBox = document.getElementById('pending-search');
+            const categorySelect = document.getElementById('pending-category');
+
+            const normalize = (t) => (t || '').toLowerCase();
+
+            const apply = () => {
+                const q = normalize(searchBox?.value);
+                const cat = categorySelect?.value || '';
+                rows.forEach(row => {
+                    const title = normalize(row.dataset.title);
+                    const author = normalize(row.dataset.author);
+                    const category = row.dataset.category || '';
+                    const matchText = !q || title.includes(q) || author.includes(q);
+                    const matchCat = !cat || category === cat;
+                    row.style.display = matchText && matchCat ? '' : 'none';
+                });
+            };
+
+            searchBox?.addEventListener('input', apply);
+            categorySelect?.addEventListener('change', apply);
+        })();
+    </script>
+}
