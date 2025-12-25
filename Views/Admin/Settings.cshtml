@@ -9,25 +9,34 @@
         <h2>Genel Ayarlar</h2>
     </div>
     <form class="settings-form">
-        <label>Kullanıcı Adı
-            <input type="text" class="ghost-input" value="kullaniciad123" />
-        </label>
         <label>E-posta Adresi
-            <input type="email" class="ghost-input" value="kullanici@example.com" />
+            <input type="email" class="ghost-input" value="@(ViewBag.AdminEmail ?? "admin@kiler.com")" readonly />
         </label>
-        <button class="primary-button" type="button">Şifreyi Değiştir</button>
-        <div class="settings-card">
-            <p>Tercihler</p>
-            <label><input type="radio" name="view" checked /> Liste Görünümü</label>
-            <label><input type="radio" name="view" /> Izgara Görünümü</label>
-            <label class="toggle">
-                <input type="checkbox" checked />
-                <span>Otomatik Kaydetmeyi Etkinleştir</span>
-            </label>
-        </div>
-        <div class="settings-card">
-            <p>Veri Yönetimi</p>
-            <button class="ghost-button" type="button">Verilerini İndir</button>
-        </div>
+        <label>Şifre
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input id="admin-password" type="password" class="ghost-input" value="@(ViewBag.AdminPassword ?? "Admin!234")" readonly />
+                <button type="button" id="toggle-password" class="ghost-button" style="white-space:nowrap;">👁</button>
+            </div>
+        </label>
     </form>
 </section>
+
+@section Scripts {
+    <script>
+        (function() {
+            const input = document.getElementById('admin-password');
+            const btn = document.getElementById('toggle-password');
+            if (!input || !btn) return;
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    btn.textContent = '🙈';
+                } else {
+                    input.type = 'password';
+                    btn.textContent = '👁';
+                }
+            });
+        })();
+    </script>
+}

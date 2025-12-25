@@ -14,7 +14,7 @@
                 <option value="Aktif">Aktif</option>
                 <option value="Pasif">Pasif</option>
             </select>
-            <button class="primary-button">+ Yeni Kategori Ekle</button>
+            <button class="primary-button" type="button" id="btn-add-category">+ Yeni Kategori Ekle</button>
         </div>
     </div>
     <table class="admin-table">
@@ -38,16 +38,23 @@
                     <td><span class="status-pill @(category.Status == "Aktif" ? "approved" : "rejected")">@category.Status</span></td>
                     <td>@category.CreatedAt</td>
                     <td class="actions">
-                        <form asp-controller="Admin" asp-action="DeleteCategory" method="post" style="display:inline;" onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz?');">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="name" value="@category.Name" />
-                            <button class="btn-icon" type="submit">🗑</button>
-                        </form>
+                        <button type="button" class="btn-icon edit-category" data-name="@category.Name" title="Düzenle">✏️</button>
                     </td>
                 </tr>
             }
         </tbody>
     </table>
+
+    <form id="form-update-category" asp-controller="Admin" asp-action="UpdateCategory" method="post" style="display:none;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="name" id="update-old-name" />
+        <input type="hidden" name="newName" id="update-new-name" />
+    </form>
+
+    <form id="form-add-category" asp-controller="Admin" asp-action="AddCategory" method="post" style="display:none;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="name" id="add-name" />
+    </form>
 </section>
 
 @section Scripts {
@@ -71,6 +78,33 @@
             };
             searchBox?.addEventListener('input', apply);
             statusSelect?.addEventListener('change', apply);
+
+            // Düzenle
+            const editButtons = document.querySelectorAll('.edit-category');
+            const updateForm = document.getElementById('form-update-category');
+            const oldInput = document.getElementById('update-old-name');
+            const newInput = document.getElementById('update-new-name');
+            editButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const current = btn.getAttribute('data-name') || '';
+                    const newName = prompt('Yeni kategori adını girin:', current);
+                    if (!newName || !updateForm || !oldInput || !newInput) return;
+                    oldInput.value = current;
+                    newInput.value = newName;
+                    updateForm.submit();
+                });
+            });
+
+            // Yeni kategori ekle
+            const addBtn = document.getElementById('btn-add-category');
+            const addForm = document.getElementById('form-add-category');
+            const addInput = document.getElementById('add-name');
+            addBtn?.addEventListener('click', () => {
+                const name = prompt('Eklenecek kategori adını girin:');
+                if (!name || !addForm || !addInput) return;
+                addInput.value = name;
+                addForm.submit();
+            });
         })();
     </script>
 }

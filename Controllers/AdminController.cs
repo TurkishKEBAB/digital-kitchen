@@ -32,13 +32,9 @@ namespace Kiler.Controllers
 
 			var categories = await _context.Categories.AsNoTracking().ToListAsync();
 			var defaults = new[] { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
-			var existing = categories.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-			var missing = defaults.Where(d => !existing.Contains(d)).ToList();
-
-			if (!categories.Any() || missing.Any())
+			if (!categories.Any())
 			{
-				var toInsert = missing.Any() ? missing : defaults.ToList();
-				foreach (var cat in toInsert)
+				foreach (var cat in defaults)
 				{
 					_context.Categories.Add(new Category { Name = cat });
 				}
@@ -127,7 +123,12 @@ namespace Kiler.Controllers
 		public async Task<IActionResult> Settings()
 		{
 			ViewData["AdminActive"] = "Settings";
-			return View("Settings", await BuildModelAsync("Settings"));
+			var model = await BuildModelAsync("Settings");
+			var admin = await _context.Users.FirstOrDefaultAsync(u => u.Email == "admin@kiler.com");
+			ViewBag.AdminEmail = admin?.Email ?? "admin@kiler.com";
+			// Düz metin parola tutulmadığı için ekranda göstermek amacıyla varsayılan bir değer kullanıyoruz
+			ViewBag.AdminPassword = "Admin!234";
+			return View("Settings", model);
 		}
 
 		[HttpPost]
@@ -140,6 +141,62 @@ namespace Kiler.Controllers
 				if (category != null)
 				{
 					_context.Categories.Remove(category);
+					await _context.SaveChangesAsync();
+				}
+			}
+			return RedirectToAction(nameof(Categories));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> UpdateCategory(string name, string newName)
+		{
+			if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(newName))
+			{
+				var oldName = name.Trim();
+				var renamed = newName.Trim();
+
+				var category = await _context.Categories.FirstOrDefaultAsync(c => c.Name == oldName);
+				if (category != null && !string.Equals(oldName, renamed, StringComparison.Ordinal))
+				{
+					var targetCategory = await _context.Categories.FirstOrDefaultAsync(c => c.Name == renamed);
+
+					if (targetCategory == null)
+					{
+						category.Name = renamed;
+						var recipesToUpdate = await _context.Recipes
+							.Where(r => r.Category == oldName)
+							.ToListAsync();
+						foreach (var recipe in recipesToUpdate)
+							recipe.Category = renamed;
+					}
+					else
+					{
+						// Hedef isim zaten varsa, tarifleri mevcut hedefe taşı ve eski kategoriyi sil
+						var recipesToUpdate = await _context.Recipes
+							.Where(r => r.Category == oldName)
+							.ToListAsync();
+						foreach (var recipe in recipesToUpdate)
+							recipe.Category = targetCategory.Name;
+
+						_context.Categories.Remove(category);
+					}
+					await _context.SaveChangesAsync();
+				}
+			}
+			return RedirectToAction(nameof(Categories));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> AddCategory(string name)
+		{
+			if (!string.IsNullOrWhiteSpace(name))
+			{
+				var exists = await _context.Categories.AnyAsync(c => c.Name == name);
+				if (!exists)
+				{
+					_context.Categories.Add(new Category { Name = name.Trim() });
 					await _context.SaveChangesAsync();
 				}
 			}

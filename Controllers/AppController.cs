@@ -17,6 +17,18 @@ namespace Kiler.Controllers
 		private readonly IWebHostEnvironment _environment;
 		private static readonly string[] _allowedImageExtensions = new[] { ".jpg", ".jpeg", ".png" };
 		private static readonly string[] _allowedCategories = new[] { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
+		private async Task<List<string>> LoadCategoriesAsync()
+		{
+			var dbCategories = await _context.Categories
+				.AsNoTracking()
+				.OrderBy(c => c.Name)
+				.Select(c => c.Name)
+				.ToListAsync();
+
+			return dbCategories.Any()
+				? dbCategories
+				: _allowedCategories.OrderBy(c => c).ToList();
+		}
 
         public AppController(KilerContext context, IWebHostEnvironment environment)
         {
@@ -402,15 +414,20 @@ namespace Kiler.Controllers
 			{
 				var userId = EnsureUserId();
 				ViewBag.UserFullName = GetSessionFullName();
+				ViewBag.Categories = await LoadCategoriesAsync();
 				var model = await BuildHomeModelAsync(_context.Recipes.Where(r => r.UserId == userId));
 				return View(model);
 			});
 		}
 
 		[HttpGet]
-		public IActionResult RecipeCreate()
+		public async Task<IActionResult> RecipeCreate()
 		{
-			return RequireAuth(() => View("AddRecipe", new RecipeFormModel()));
+			return await RequireAuthAsync(async () =>
+			{
+				ViewBag.Categories = await LoadCategoriesAsync();
+				return View("AddRecipe", new RecipeFormModel());
+			});
 		}
 
 		[HttpPost]
@@ -419,6 +436,7 @@ namespace Kiler.Controllers
         {
             return await RequireAuthAsync(async () =>
             {
+				ViewBag.Categories = await LoadCategoriesAsync();
 				if (form.Ingredients.Count == 0)
 				{
 					form.Ingredients.Add(string.Empty);
@@ -434,6 +452,8 @@ namespace Kiler.Controllers
 				form.Title = form.Title?.Trim() ?? string.Empty;
 				form.Description = form.Description?.Trim() ?? string.Empty;
 				form.Category = form.Category?.Trim() ?? string.Empty;
+				var allowedCategories = new HashSet<string>(ViewBag.Categories as List<string> ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+				foreach (var c in _allowedCategories) allowedCategories.Add(c);
 
 				if (!cleanedIngredients.Any())
 				{
@@ -450,7 +470,7 @@ namespace Kiler.Controllers
 					ModelState.AddModelError(nameof(form.Image), "Lütfen .jpg, .jpeg, .png formatında, en az 300x300 ve 5MB'dan küçük bir görsel yükleyin.");
 				}
 
-				if (!_allowedCategories.Contains(form.Category))
+				if (!allowedCategories.Contains(form.Category))
 				{
 					ModelState.AddModelError(nameof(form.Category), "Lütfen geçerli bir kategori seçin.");
 				}
@@ -503,9 +523,13 @@ namespace Kiler.Controllers
 			});
 		}
 
-		public IActionResult AddRecipe()
+		public async Task<IActionResult> AddRecipe()
 		{
-			return RequireAuth(() => View("AddRecipe", new RecipeFormModel()));
+			return await RequireAuthAsync(async () =>
+			{
+				ViewBag.Categories = await LoadCategoriesAsync();
+				return View("AddRecipe", new RecipeFormModel());
+			});
 		}
 
         [HttpGet]
@@ -514,6 +538,7 @@ namespace Kiler.Controllers
             return await RequireAuthAsync(async () =>
             {
                 var userId = EnsureUserId();
+                ViewBag.Categories = await LoadCategoriesAsync();
                 var recipe = await _context.Recipes
                     .Include(r => r.Ingredients)
                     .Include(r => r.Steps)
@@ -547,6 +572,7 @@ namespace Kiler.Controllers
             return await RequireAuthAsync(async () =>
             {
                 var userId = EnsureUserId();
+                ViewBag.Categories = await LoadCategoriesAsync();
                 var recipe = await _context.Recipes
                     .Include(r => r.Ingredients)
                     .Include(r => r.Steps)
@@ -559,6 +585,8 @@ namespace Kiler.Controllers
                 form.Title = form.Title?.Trim() ?? string.Empty;
                 form.Description = form.Description?.Trim() ?? string.Empty;
                 form.Category = form.Category?.Trim() ?? string.Empty;
+                var allowedCategories = new HashSet<string>(ViewBag.Categories as List<string> ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+                foreach (var c in _allowedCategories) allowedCategories.Add(c);
 
                 if (form.Image != null && !IsValidImage(form.Image))
                 {
@@ -577,7 +605,7 @@ namespace Kiler.Controllers
                 if (cleanedSteps.Any(s => s.Length < 5 || s.Length > 500))
                     ModelState.AddModelError("Steps", "Her adım 5-500 karakter arasında olmalıdır.");
 
-                if (!_allowedCategories.Contains(form.Category))
+                if (!allowedCategories.Contains(form.Category))
                     ModelState.AddModelError(nameof(form.Category), "Lütfen geçerli bir kategori seçin.");
 
                 if (!ModelState.IsValid)

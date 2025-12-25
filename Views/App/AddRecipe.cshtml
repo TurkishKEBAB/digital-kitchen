@@ -1,4 +1,5 @@
 @model Kiler.Models.RecipeFormModel
+@using Microsoft.AspNetCore.Mvc.Rendering
 @{
     ViewData["Title"] = "Yeni Tarif Ekle";
     var ingredientItems = Model?.Ingredients?.Any() == true ? Model.Ingredients : new List<string> { string.Empty };
@@ -40,14 +41,15 @@
                     <span class="field-validation" asp-validation-for="CookTime"></span>
                 </label>
                 <label>Kategori
-                    <select asp-for="Category">
-                        <option value="Ana Yemek">Ana Yemek</option>
-                        <option value="Tatlı">Tatlı</option>
-                        <option value="Çorba">Çorba</option>
-                        <option value="Salata">Salata</option>
-                        <option value="Kahvaltı">Kahvaltı</option>
-                        <option value="Atıştırmalık">Atıştırmalık</option>
-                    </select>
+                    @{
+                        var categories = ViewBag.Categories as List<string> ?? new List<string>();
+                        if (!categories.Any())
+                        {
+                            categories = new List<string> { "Ana Yemek", "Tatlı", "Çorba", "Salata", "Kahvaltı", "Atıştırmalık" };
+                        }
+                        var selectList = new SelectList(categories, Model?.Category);
+                    }
+                    <select asp-for="Category" asp-items="selectList"></select>
                     <span class="field-validation" asp-validation-for="Category"></span>
                 </label>
             </div>
